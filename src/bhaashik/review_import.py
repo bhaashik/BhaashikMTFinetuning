@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import shutil
 
-from .data import audit, file_hash, read_jsonl
+from .data import audit, file_hash, read_jsonl, normalized
 
 FIELDS = (
     "document_id",
@@ -16,6 +16,21 @@ FIELDS = (
     "provenance",
 )
 STATES = ("Approved", "Rejected", "Flagged", "Pending")
+
+
+def duplicate_documents(rows):
+    """Return IDs of identical ordered bilingual documents without removing any."""
+    docs = {}
+    for row in rows:
+        if row.get("document_id"):
+            pair = tuple(
+                (row.get(k + "_lang"), normalized(row[k])) for k in ("source", "target")
+            )
+            docs.setdefault(row["document_id"], []).append(pair)
+    groups = {}
+    for doc, pairs in docs.items():
+        groups.setdefault(tuple(pairs), []).append(doc)
+    return [ids for ids in groups.values() if len(ids) > 1]
 
 
 def validate_review(folder):
@@ -109,7 +124,31 @@ def validate_review(folder):
         raise ValueError("No approved training pairs")
     if read_jsonl(approved) != expected:
         raise ValueError("MT export disagrees with reviewed sentence pairs")
-    return {"review_counts": counts, "audit": audit({"approved": approved})}
+    flagged = {}
+    for r in rows:
+        if r["status"] != "Approved":
+            continue
+        origins = {
+            r["origin"],
+            *(s["origin"] for k in ("source", "target") for s in r[k]),
+        }
+        reasons = set()
+        for key in origins:
+            info = original[key].get("parallel")
+            if isinstance(info, dict) and info.get("format") == "bhaashik.parallel/1":
+                reasons.update(
+                    f
+                    for f in info["flags"]
+                    if f.startswith("direction-") or f in {"gap", "duplicate-document"}
+                )
+        if reasons:
+            flagged[r["id"]] = sorted(reasons)
+    return {
+        "review_counts": counts,
+        "audit": audit({"approved": approved}),
+        "duplicate_documents": duplicate_documents(expected),
+        "approved_proposal_warnings": flagged,
+    }
 
 
 def main():

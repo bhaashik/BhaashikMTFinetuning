@@ -64,3 +64,38 @@ def test_pending_review_blocks_training(tmp_path):
     (tmp_path / "manifest.json").write_text(json.dumps(manifest))
     with pytest.raises(ValueError, match="Inconsistent"):
         validate_review(tmp_path)
+
+
+def test_duplicate_documents():
+    from bhaashik.review_import import duplicate_documents
+
+    rows = [
+        dict(source=a, target=b, document_id=d)
+        for d, a, b in [
+            ("a", " A", "x"),
+            ("b", "A", "x"),
+            ("a", "B", "y"),
+            ("b", "B", "y"),
+            ("c", "A", "x"),
+        ]
+    ]
+    assert duplicate_documents(rows) == [["a", "b"]]
+    rows[1]["source_lang"] = "bho_Deva"
+    assert not duplicate_documents(rows)
+
+
+def test_warning_provenance(tmp_path):
+    manifest = export(tmp_path)
+    for name in ("review.json", "sentence-proposals.jsonl"):
+        path = tmp_path / name
+        data = json.loads(path.read_text())
+        original = data["originals"][0] if name == "review.json" else data
+        original["parallel"] = dict(
+            format="bhaashik.parallel/1", flags=["direction-reversed", "gap", "unicode"]
+        )
+        path.write_text(json.dumps(data) + "\n")
+        manifest["sha256"][name] = file_hash(path)
+    (tmp_path / "manifest.json").write_text(json.dumps(manifest))
+    assert validate_review(tmp_path)["approved_proposal_warnings"] == {
+        "one": ["direction-reversed", "gap"]
+    }

@@ -152,3 +152,12 @@ Checksums detect file changes and do not authenticate a reviewer. Review
 automatic approvals and provenance before use. The intake audit runs on a
 single corpus. Run the document-aware split and cross-partition audit
 separately before training. Existing plain MT JSONL workflows are unchanged.
+
+### Reviewing corpus warnings
+
+The review import report includes `approved_proposal_warnings` for approved
+rows originating from direction, gap or duplicate-document warnings, and
+`duplicate_documents` for matching ordered documents in approved data.
+Check these groups before splitting a dataset. Warnings preserve provenance
+even when reviewers have corrected a proposal. They do not remove examples,
+reverse language direction or bypass the existing validation rules.
