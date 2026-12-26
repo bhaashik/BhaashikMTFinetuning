@@ -1,5 +1,8 @@
 # Quickstart: from checkout to research artifacts
 
+> **Project scope** — [BhaashikMTFinetuning](../README.md#project-scope) takes parallel sentences through data checks, model adaptation and evaluation.
+> Start with the [data guide](data.md) if you have reviewed translations to import.
+
 Choose [Colab](colab.md), [Kaggle](kaggle.md), or a [Titan V desktop](titan-v.md) for platform-specific installation and storage. This guide runs all commands from the repository root. Python 3.10–3.13 is the intended range; local validation covers Python 3.12 / CPU PyTorch 2.5.1 and Python 3.13 / CPU PyTorch 2.6.0; CI covers Python 3.11 and 3.13. GPU workflows still require a real hardware smoke test.
 
 ## 1. Install and verify mechanics

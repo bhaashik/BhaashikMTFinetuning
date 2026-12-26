@@ -1,3 +1,10 @@
+# Data contract and provenance
+
+> **Project scope** — [BhaashikMTFinetuning](../README.md#project-scope) validates and splits sentence pairs for MT experiments.
+> If using the [PyAlign reviewer](https://github.com/bhaashik/BhaashikPyAlign/blob/refactor/reconcile-pyalign/docs/REVIEW.md), import the approved MT JSONL.
+> Keep review project JSON for editing and A3 for word alignment.
+> Human approval still requires a separate check for leakage across splits.
+
 ## Repeated sentence pairs and leakage rules
 
 It is normal for a corpus to contain the same source–target pair multiple
@@ -21,8 +28,6 @@ silently deduplicate data or discard rows.
 > `example`. The shared workflow handles conversion and seeded splitting;
 > old snippets below remain valid as direct Python-library calls.
 > See [the experiment guide](experiment-guide.md).
-
-# Data contract and provenance
 
 Each UTF-8 JSONL row is one parallel sentence:
 

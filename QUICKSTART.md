@@ -1,6 +1,6 @@
 # Quickstart
 
-Bhaashik provides NLLB finetuning/evaluation and separate OneNMT HF compatibility/repair tools. It does not yet provide a OneNMT or IndicTrans2 training backend.
+**Project scope** — [BhaashikMTFinetuning](README.md#project-scope) supports parallel data preparation, translation model adaptation and evaluation. This quick start covers NLLB. See the [data guide](docs/data.md) for accepted inputs and split checks.
 
 Choose your environment:
 

@@ -1,3 +1,23 @@
+# Bhaashik · Hindi-belt neural machine translation
+
+## Project scope
+
+**BhaashikMTFinetuning prepares parallel sentence pairs, adapts translation
+models and evaluates translation quality.** Use it to audit corpora, prevent
+leakage between splits, run experiments and inspect prediction errors.
+
+The toolkit covers NLLB, IndicTrans2 and BhashaVerse/OneNMT workflows.
+Research focuses on corpus novelty, linguistic quality and provenance for
+Bhojpuri, Maithili and Magahi, with exploratory experiments for Awadhi,
+Braj, Nepali and Marwari.
+
+| If you need to… | Start here |
+| --- | --- |
+| Prepare training and evaluation splits | Follow the [data guide](docs/data.md) to validate sentence pairs, language tags and provenance. |
+| Adapt a model or compare translations | Follow the [experiment quick start](docs/quickstart.md). |
+| Correct translations or sentence boundaries | Use the [PyAlign reviewer](https://github.com/bhaashik/BhaashikPyAlign/blob/refactor/reconcile-pyalign/docs/REVIEW.md) and import its approved MT JSONL. |
+| Train bilingual embeddings or predict word links | Use [BhaashikEmbedAlign](https://github.com/bhaashik/BhaashikEmbedAlign). Sentence-level MT training can proceed without embeddings or A3 files. |
+
 > **Full-finetuning checkpoint storage:** Trainer now defaults to
 > model-only, minimally retained checkpoints in Kaggle scratch
 > (`/kaggle/tmp`) rather than `/kaggle/working`. Optional verified
@@ -11,15 +31,6 @@
 > strict corpus cleanup. An optional preview-first cleanup cell at the
 > bottom of each model notebook removes only the named generated stage
 > after exact confirmation. See [four-stage workflow](docs/four-stage-workflow.md).
-
-# Bhaashik · Hindi-belt neural machine translation
-
-A reproducible research toolkit for evaluating and adapting encoder–decoder
-translation models (NLLB, IndicTrans2 and BhashaVerse/OneNMT) on low-resource
-parallel corpora. The principal focus is **corpus novelty, linguistic quality
-and provenance**, not merely automated score improvements. It supports
-Bhojpuri, Maithili and Magahi, with exploratory experiments for Awadhi, Braj,
-Nepali and Marwari.
 
 ## Four experiment stages
 
