@@ -2,6 +2,8 @@
 
 ## Project scope
 
+See [Phase 1 review import](docs/data.md#import-a-phase-1-review) for checksummed PyAlign exports.
+
 **BhaashikMTFinetuning prepares parallel sentence pairs, adapts translation
 models and evaluates translation quality.** Use it to audit corpora, prevent
 leakage between splits, run experiments and inspect prediction errors.

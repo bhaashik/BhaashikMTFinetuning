@@ -1,6 +1,6 @@
 # Data contract and provenance
 
-> **Project scope** — [BhaashikMTFinetuning](../README.md#project-scope) validates and splits sentence pairs for MT experiments.
+> **Project scope** — [BhaashikMTFinetuning](https://github.com/bhaashik/BhaashikMTFinetuning/tree/refactor/parallel-data#project-scope) validates and splits sentence pairs for MT experiments.
 > If using the [PyAlign reviewer](https://github.com/bhaashik/BhaashikPyAlign/blob/refactor/reconcile-pyalign/docs/REVIEW.md), import the approved MT JSONL.
 > Keep review project JSON for editing and A3 for word alignment.
 > Human approval still requires a separate check for leakage across splits.
@@ -128,3 +128,27 @@ Store private/local data under ignored `data/local/`. The tiny examples are orig
 - Community-contributed, consented text: document speaker region, variety, orthographic choices, rights and annotation process.
 
 Acquisition is deliberate and manual in v0.1: the toolkit does not silently download, redistribute or synthesize datasets. Keep a manifest of URLs, versions, hashes, licenses, filtering counts and split membership. Preserve raw text separately; use NFC/whitespace normalization for leak detection, not Hindi spelling replacement. Add near-duplicate and semantic-overlap review to the implemented exact checks. Audit IDs, source texts, parallel pairs and document overlap across all splits before training. Freeze test hashes in the paper's artifact release.
+
+## Import a Phase 1 review
+
+For the full preparation and review sequence see
+[PyAlign parallel data](https://github.com/bhaashik/BhaashikPyAlign/blob/refactor/reconcile-pyalign/docs/PARALLEL.md).
+After PyAlign finalizes a v2 review, verify the local release before use.
+
+```sh
+bhaashik-review-import release
+bhaashik-review-import release --output parallel.jsonl
+```
+
+From a checkout use `PYTHONPATH=src python -m bhaashik.review_import`.
+The importer requires only the standard library. It verifies file checksums,
+row counts, proposal and revision records, decisions, segment metadata and
+the actual approved texts. A stale export, duplicate ID or empty approved
+dataset fails validation. Output uses a new file and never replaces an
+existing one. Without `--output` the command only reports results.
+
+Keep the release manifest and original preparation files with the experiment.
+Checksums detect file changes and do not authenticate a reviewer. Review
+automatic approvals and provenance before use. The intake audit runs on a
+single corpus. Run the document-aware split and cross-partition audit
+separately before training. Existing plain MT JSONL workflows are unchanged.

@@ -19,6 +19,7 @@ dev = ["pytest>=8,<9", "Markdown==3.7"]
 web = ["playwright>=1.48,<2"]
 
 [project.scripts]
+bhaashik-review-import = "bhaashik.review_import:main"
 bhaashik = "bhaashik.cli:main"
 
 [tool.setuptools.packages.find]
