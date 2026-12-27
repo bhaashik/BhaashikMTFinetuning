@@ -49,6 +49,18 @@ def screen(baseline, plan, reserved, candidates):
         ):
             raise ValueError("Invalid trace evidence")
         links = keys(row) | {("document", normalized(d).casefold()) for d in docs}
+        members = hint.get("member_ids", [rid])
+        if (
+            not isinstance(members, list)
+            or rid not in members
+            or any(not isinstance(m, str) or not m for m in members)
+            or len(set(members)) != len(members)
+        ):
+            raise ValueError("Invalid block members")
+        if set(members).difference([rid]) & known:
+            raise ValueError("Repeated block identity")
+        known.update(members)
+        links.update(("id", member) for member in members)
         if links & protected:
             skipped[rid] = "protected"
         elif pair(row) in existing:
@@ -92,6 +104,16 @@ def recover(manifest, base, holdouts, extra, inputs, output):
                     or "parallel" in row
                 ):
                     raise ValueError("Use unresolved input records before segmentation")
+                for member in h.get("member_ids", []):
+                    other = records[member]
+                    if (
+                        pair(other) != pair(row)
+                        or not other.get("document_id", "").startswith("unresolved-")
+                        or any(
+                            row[k] != other[k] for k in ("source_lang", "target_lang")
+                        )
+                    ):
+                        raise ValueError("Block members must match in both languages")
                 candidates.append(dict(row, document_id=h["document_id"], recovery=h))
         additions, skipped = screen(baseline, plan, reserved, candidates)
         stage = Path(tmp) / "new"

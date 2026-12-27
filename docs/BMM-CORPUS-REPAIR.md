@@ -341,3 +341,66 @@ pending rows and 4,480/567/542 provisional allocation are unchanged.
 An independent exact-overlap check on the additional projects found no
 shared protected ID, normalized text or candidate document. A second
 build reproduced the pending file and report byte for byte.
+
+## 10. Phase 4 utilization and training readiness
+
+The frozen allocation remained at 4,480 train, 567 dev and 542 test
+candidates. Review queues are separate by language direction and split.
+No human judgments were inferred from document matching.
+
+### Reserve sensitivity
+
+Starting from the Phase 3 reserved pool, resample calibration and validation
+separately by document with seed 42, without using model predictions.
+Recompute full document and both-side text components across 15,684
+traceable pairs. The table measures how many of the original 10,095
+exclusions would fall outside that hypothetical reserve. Original dev
+and test IDs remain outside the proposed gains.
+
+| Examples per language per queue | Bhojpuri | Maithili | Magahi | Hypothetical total |
+|---|---:|---:|---:|---:|
+| 100 | 0 | 0 | 152 | 152 |
+| 50 | 0 | 86 | 225 | 311 |
+| 25 | 145 | 505 | 444 | 1,094 |
+
+The comparison replaces the original broad reserve with two new samples.
+The samples are not nested. A quota of 25 gives little evidence on rare
+errors. Shrinking a sample cannot undo previous exposure. No original
+reserve was retired. Use this analysis for designing a future independent
+corpus collection only.
+
+### Additional repeated-block review
+
+Examine repeated bilingual three-line contexts at all alternate locations.
+Keep a provisional representative and all candidate documents and member
+IDs. Screen against the original exclusions, dev, test and both updated
+direction queues. Also compare with Phase 3.5 additions.
+
+| Pair | Repeated groups | Protected | Additional pending |
+|---|---:|---:|---:|
+| Bhojpuri | 1,102 | 1,035 | 67 |
+| Maithili | 231 | 191 | 40 |
+| Magahi | 53 | 53 | 0 |
+
+These 107 groups are separate from the 39 previous suggestions. Manual
+resolution is necessary before assigning a definitive source document.
+The exact-overlap audit cannot rule out paraphrases or missing provenance.
+
+### MT checks
+
+Copying the source verbatim into the hypothesis on pending dev rows gives
+a diagnostic of surface similarity. SacreBLEU 2.4.3 used case-sensitive
+13a BLEU and chrF++ with word order 2.
+
+| Direction | Dev rows | Copy BLEU | Copy chrF++ |
+|---|---:|---:|---:|
+| Bhojpuri to Hindi | 228 | 13.09 | 43.17 |
+| Maithili to Hindi | 285 | 8.21 | 37.50 |
+| Magahi to Hindi | 54 | 20.94 | 51.46 |
+
+These scores use unverified references. They cannot establish translation
+quality. Offline smoke tests used synthetic sentences, a tiny random
+M2M100 model and an NLLB tokenizer. Each route completed one CPU LoRA step,
+evaluation, checkpoint export, reload and generation. Pretrained model
+weights were unavailable. A trained baseline and independently adjudicated
+reference scores are still required. No private test translations were scored.

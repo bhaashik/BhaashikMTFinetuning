@@ -128,3 +128,44 @@ def test_multilingual_row_routes_train_and_generate(tiny_model, tmp_path):
     predictions = read_jsonl(out, predictions=True)
     assert {r["source_lang"] for r in predictions} == {"bho_Deva", "mai_Deva"}
     assert len(predictions) == 2
+
+
+def test_frozen_recipes_all_routes(tiny_model, tmp_path):
+    """Exercise offline recipe training with synthetic release files only."""
+    from bhaashik.recipes import recipes
+    from bhaashik.data import audit, write_json
+
+    paths = {}
+    routes = ["bho_Deva", "mai_Deva", "mag_Deva"]
+    for split,word in zip(("train","dev","test"),("घर","मौसम","किताब")):
+        rows=[]
+        for i,src in enumerate(routes):
+            rid=split+src
+            rows.append(dict(id=rid,document_id=rid,source_lang=src,target_lang="hin_Deva",
+                             source=word+" "+str(i),target="यह "+word+" "+str(i)))
+        paths[split]=tmp_path/(split+".jsonl")
+        paths[split].write_text("".join(json.dumps(row)+"\n" for row in rows))
+    manifest=dict(format="bhaashik.release/1",mode="reviewed",seed=42,
+                  frozen_sha256="a"*64,audit=audit(paths))
+    write_json(tmp_path/"manifest.json",manifest)
+    output=tmp_path/"jobs"
+    recipes(tmp_path,output,str(tiny_model))
+    for src in routes:
+        job=output/(src+"-hin_Deva")
+        path=job/"config.json"
+        config=json.loads(path.read_bytes())
+        config.update(max_steps=1,max_length=24,gradient_accumulation_steps=1)
+        write_json(path,config)
+        assert train(path)["eval_loss"]>0
+        translate(job/"run",src,"hin_Deva",job/"test.jsonl",job/"pred.jsonl",
+                  max_length=24,max_new_tokens=4,beams=1)
+        assert len(read_jsonl(job/"pred.jsonl",predictions=True))==1
+    config["output_dir"]=str(tmp_path/"other")
+    write_json(path,config)
+    with (job/"train.jsonl").open("a") as stream:
+        stream.write("\n")
+    with pytest.raises(ValueError,match="verified release"):
+        train(path)
+    paths["test"].write_text(paths["test"].read_text()+"\n")
+    with pytest.raises(ValueError,match="audit mismatch"):
+        recipes(tmp_path,tmp_path/"bad",str(tiny_model))

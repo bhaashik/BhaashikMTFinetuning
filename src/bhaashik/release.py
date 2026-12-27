@@ -89,7 +89,15 @@ def partition(rows, blocked, aliases, seed, ratios):
 
 
 def release(
-    output, *, reviews=(), plans=(), reserve=(), seed=42, ratios=(0.8, 0.1, 0.1)
+    output,
+    *,
+    reviews=(),
+    plans=(),
+    reserve=(),
+    seed=42,
+    ratios=(0.8, 0.1, 0.1),
+    frozen=None,
+    base_sources=(),
 ):
     if bool(reviews) == bool(plans):
         raise ValueError("Choose reviewed exports or a planning run")
@@ -107,6 +115,36 @@ def release(
     for path in plans:
         rows.extend(read_jsonl(path))
         sources.append(file_hash(path))
+    pins = {}
+    originals = {}
+    if bool(frozen) != bool(base_sources) or (frozen and not reviews):
+        raise ValueError(
+            "Supply a frozen plan and all its original sources with reviewed input"
+        )
+    if frozen:
+        spec = json.loads(Path(frozen).read_bytes())
+        n = len(spec["reserved"])
+        seed, ratios = spec["seed"], spec["ratios"]
+        with tempfile.TemporaryDirectory() as tmp:
+            if (
+                release(
+                    Path(tmp) / "check",
+                    plans=base_sources,
+                    reserve=reserve[:n],
+                    seed=seed,
+                    ratios=ratios,
+                )
+                != spec
+            ):
+                raise ValueError("Frozen plan cannot be reproduced")
+        pins = {rid: s for s in SPLITS for rid in spec["assignments"][s]}
+        for path in base_sources:
+            for r in read_jsonl(path):
+                if r["id"] in pins:
+                    originals[r["id"]] = r
+                else:
+                    blocked.update(keys(r))
+    placements = {}
     for src, tgt, folder in reviews:
         base = Path(folder)
         validate_review(base, strict_languages=(src, tgt))
@@ -122,6 +160,16 @@ def release(
                 row["origin"],
                 *(s["origin"] for k in ("source", "target") for s in row[k]),
             }
+            if frozen:
+                if any(
+                    oid not in pins or original[oid] != originals[oid]
+                    for oid in origins
+                ):
+                    raise ValueError("Unknown or changed frozen proposal")
+                destinations = {pins[oid] for oid in origins}
+                if len(destinations) != 1 or row["id"] in placements:
+                    raise ValueError("Cross-split origin or duplicate ID")
+                placements[row["id"]] = destinations.pop()
             for oid in origins:
                 item = original[oid]
                 if any(
@@ -131,7 +179,24 @@ def release(
                     raise ValueError("Resolve trace warnings first")
                 aliases[row["id"]].update(keys(dict(item, id=oid)))
         rows.extend(read_jsonl(base / "approved.jsonl"))
-    parts, excluded, count = partition(rows, blocked, aliases, seed, ratios)
+    if frozen:
+        parts = {
+            s: sorted(
+                (r for r in rows if placements[r["id"]] == s), key=lambda r: r["id"]
+            )
+            for s in SPLITS
+        }
+        if not all(parts.values()):
+            raise ValueError("Frozen split has no reviewed examples")
+        excluded, count = [], spec["groups"]
+        # Preserve all original identities even if a linked row was rejected.
+        locked = {link: pins[oid] for oid, r in originals.items() for link in keys(r)}
+        for s, part in parts.items():
+            for r in part:
+                if any(locked.get(link, s) != s for link in keys(r) | aliases[r["id"]]):
+                    raise ValueError("Reviewed text overlaps another frozen partition")
+    else:
+        parts, excluded, count = partition(rows, blocked, aliases, seed, ratios)
     set_excluded = set(excluded)
     included = [r for r in rows if r["id"] not in set_excluded]
     manifest = dict(
@@ -149,6 +214,9 @@ def release(
             for s, part in parts.items()
         },
     )
+    if frozen:
+        manifest["frozen_sha256"] = file_hash(frozen)
+        manifest["groups_in_frozen_plan"] = manifest.pop("groups")
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
         stage = Path(tmp) / "release"
         stage.mkdir()
@@ -197,12 +265,16 @@ def main():
     )
     group.add_argument("--plan", action="append", type=Path, default=[])
     parser.add_argument("--reserve", type=Path, action="append", default=[])
+    parser.add_argument("--frozen", type=Path)
+    parser.add_argument("--base-source", type=Path, action="append", default=[])
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--ratios", type=float, nargs=3, default=(0.8, 0.1, 0.1))
     args = parser.parse_args()
     result = release(
         args.output,
         reviews=args.review,
+        frozen=args.frozen,
+        base_sources=args.base_source,
         plans=args.plan,
         reserve=args.reserve,
         seed=args.seed,

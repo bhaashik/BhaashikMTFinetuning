@@ -254,3 +254,46 @@ After adjudication keep a separate verified revision, repeat leakage
 checks on corrected text and document IDs, and retain the frozen dev and
 test files when evaluating a training extension. Never silently re-split
 a benchmark to accommodate newly recovered examples.
+
+## Frozen MT preparation and LoRA configurations
+
+Keep model developers away from held-out review material. Generate PyAlign
+queues from the unchanged plan and its exact sources. After independent
+review, pass finalized exports from every route and split in one run.
+Repeat --review for each folder. The illustrative shell loop assumes the
+folders below contain separately finalized exports with approved rows.
+
+```bash
+reviews=()
+for src in bho_Deva mai_Deva mag_Deva; do
+  for part in train dev test; do
+    reviews+=(--review "$src" hin_Deva "exports/$src/$part")
+  done
+done
+python -m bhaashik.release reviewed --frozen plan/manifest.json \
+  --base-source traceable.jsonl --reserve holdouts.jsonl \
+  --reserve calibration.jsonl --reserve validation.jsonl "${reviews[@]}"
+python -m bhaashik.recipes reviewed jobs --model /path/to/local/nllb-checkpoint
+```
+
+Supply original reserve files first, in order. Additional protected files
+follow them. For multiple sources repeat --base-source. Frozen mode
+reconstructs the plan, checks original proposals against the source and
+assigns approved rows according to their origins. Merges across frozen
+boundaries, unplanned origins and corrected text matching another split
+fail. Excluded originals remain protected. Rejected rows stay outside
+the release. Retain manifests and inspect coverage after review. A newly
+recovered row needs a separately audited plan extension. Frozen mode
+will not silently insert it.
+
+Recipes expect a reviewed frozen manifest and recheck the global audit,
+including both sides of each pair. Each route needs all three splits.
+Use a local NLLB checkpoint or supply --revision with a 40-character
+commit ID for the remote model. Archive the local checkpoint separately.
+Use --precision fp16 or bf16 only on compatible hardware. Generated
+configurations default to fp32, seed from the plan, LoRA rank 8, three
+epochs and maximum length 128. Paths are absolute. Regenerate if moving
+the bundle. Train and dev checksums are checked before loading the model.
+Use the untouched model on reviewed dev first, inspect token coverage and
+truncation, and compare against source copying. Keep test for final scoring.
+See [BMM results](BMM-CORPUS-REPAIR.md) for the scope of the smoke tests.

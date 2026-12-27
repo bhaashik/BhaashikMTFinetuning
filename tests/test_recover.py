@@ -80,3 +80,11 @@ def test_frozen_files(tmp_path):
     with pytest.raises(ValueError):
         run("three")
     assert not (tmp_path / "three").exists()
+
+
+def test_reserve_alternative_block_id():
+    candidate = proposal(7)
+    candidate["recovery"]["member_ids"] = ["7", "8"]
+    assert screen([row(0)], {"assignments": {"train": ["0"]}}, [row(8)], [candidate])[
+        1
+    ] == {"7": "protected"}

@@ -93,6 +93,9 @@ def train(config_path):
         reject_within_split_duplicates=config.get("reject_within_split_duplicates", False),
         enforce_document_disjoint=config.get("group_by_document", True),
     )
+    if "split_sha256" in config:
+        if any(data_audit["sha256"][s] != config["split_sha256"][s] for s in ("train", "dev")):
+            raise ValueError("Training inputs differ from the verified release")
     model, tokenizer = load(config["model"], config.get("revision"))
     if mode == "lora" and Path(config["model"], "bhaashik_extension.json").exists():
         raise ValueError("Extended language embeddings require mode=full; LoRA freezes them")
