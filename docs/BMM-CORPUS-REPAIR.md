@@ -289,3 +289,31 @@ records hashes and the sampling seed. Archive the input manifest, resources,
 profile, reviewer project, approvals and split audit with the release.
 The [alignment guide](https://github.com/bhaashik/BhaashikEmbedAlign/blob/refactor/corpus-alignment/docs/SENTENCE_ALIGNMENT.md)
 and [MT data contract](data.md) describe formats and compatibility.
+
+## 8. Phase 3 document reconstruction and provisional allocation
+
+A later pass traced each archive pair against the two sets of original
+part-1 document lines, including the WX variant. Exact normalized text
+had to identify both sides at one unique matching position. No content
+or language direction was automatically changed.
+
+| Pair | Same line | Ambiguous | Missing | Pending after reservations |
+|---|---:|---:|---:|---:|
+| Bhojpuri | 5,950 | 2,268 | 0 | 2,284 |
+| Maithili | 8,106 | 900 | 47 | 2,758 |
+| Magahi | 1,628 | 181 | 1 | 547 |
+
+The earlier window-based direction samples shared 11 uniquely traced
+source documents between calibration and validation. Reserve all original
+sample IDs, texts and candidate documents, including ambiguous matches.
+This blocked 10,095 of 15,684 traceable records through connected groups.
+The replacement blind queues each contain 100 examples per language,
+drawn from reserved material with disjoint documents and normalized texts.
+These queues supersede the earlier window-based samples.
+
+The provisional 80/10/10 plan used seed 42 and 122 independent groups.
+It allocated 4,480 candidate IDs to training, 567 to development and 542
+to test. All 5,589 remain pending. These are planning counts only.
+Do not evaluate with the Phase 2 pilot resources on this proposed test
+split. They may have encountered those texts. Rebuild resources after
+freezing the reviewed splits. See [release procedure](data.md#reproducible-reviewed-releases).

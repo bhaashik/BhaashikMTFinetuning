@@ -184,3 +184,40 @@ Repeat --holdout to audit external splits for overlapping IDs, documents,
 normalized sources and pairs before copying approved data. Without holdouts
 only the approved file is audited. Both options are independent. Existing
 commands without these options keep the original intake policy.
+
+## Reproducible reviewed releases
+
+Use one global run for all language directions sharing data. IDs and
+original document identifiers must be stable and globally meaningful.
+Before splitting, restore document IDs from source records, include the
+full set of documents used for direction work or external evaluation in
+the reserve file, and keep training resources independent of evaluation
+data. A reserve file is parallel JSONL with document IDs. Repeat --reserve
+for multiple files. Omitting it leaves no external protection.
+
+```sh
+python -m bhaashik.release preview --plan candidates.jsonl --reserve holdouts.jsonl
+python -m bhaashik.release release-v1 --review bho_Deva hin_Deva bho-export --review mai_Deva hin_Deva mai-export --review mag_Deva hin_Deva mag-export --reserve holdouts.jsonl --ratios .8 .1 .1 --seed 42
+```
+
+Plan mode creates an ID manifest only. Review mode runs strict review
+import on every finalized folder. It also rejects approved origins with
+trace warnings. Use a new output directory for each build. The release
+contains train.jsonl, dev.jsonl, test.jsonl and manifest.json. A successful
+build accounts for all approved input rows as assigned or excluded.
+Rejected examples remain in the review exports. Confirm that the named
+decisions are genuine and that adjudication is complete before release.
+
+The splitter connects identical normalized texts on either side, including
+in opposite directions, and links by document and original review evidence.
+Any connection to a reserved key excludes the entire component. At least
+three unreserved groups must remain. Seeded largest-first allocation
+reduces language-specific squared count deviations from the requested
+ratios. Inspect actual route counts, especially with very large groups.
+It cannot guarantee representation for every language in every split.
+Exact text checks cannot detect all paraphrases or undisclosed model exposure.
+
+Rebuild with identical files, input order, versions and seed. Compare
+manifest hashes and output files. A review edit can change grouping and
+assignments. Freeze final evaluation documents before comparing models.
+The older splitter and import commands keep their existing defaults.
