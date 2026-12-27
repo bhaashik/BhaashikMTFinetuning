@@ -317,3 +317,27 @@ to test. All 5,589 remain pending. These are planning counts only.
 Do not evaluate with the Phase 2 pilot resources on this proposed test
 split. They may have encountered those texts. Rebuild resources after
 freezing the reviewed splits. See [release procedure](data.md#reproducible-reviewed-releases).
+
+## 9. Phase 3.5 recovery against the frozen plan
+
+The ordered traces were screened for a unique common line or a unique
+position supported by both neighbouring pairs. Previously occupied or
+multiply claimed positions were excluded. Every alternative document,
+including alternatives disfavoured by context, participated in leakage
+checks. The original exclusions and both replacement direction queues
+remained protected alongside development and test.
+
+| Pair | Position suggestions | Protected | Repeats | Additional pending |
+|---|---:|---:|---:|---:|
+| Bhojpuri | 15 | 6 | 2 | 7 |
+| Maithili | 340 | 292 | 21 | 27 |
+| Magahi | 19 | 14 | 0 | 5 |
+| Total | 374 | 312 | 23 | 39 |
+
+No original reserve was released. All 39 candidates still need bilingual
+verification. Seventeen have expected marker direction, sixteen uncertain
+and six mixed. No direction was automatically swapped. The original 5,589
+pending rows and 4,480/567/542 provisional allocation are unchanged.
+An independent exact-overlap check on the additional projects found no
+shared protected ID, normalized text or candidate document. A second
+build reproduced the pending file and report byte for byte.

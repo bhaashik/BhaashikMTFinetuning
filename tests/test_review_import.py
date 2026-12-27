@@ -91,13 +91,14 @@ def test_warning_provenance(tmp_path):
         data = json.loads(path.read_text())
         original = data["originals"][0] if name == "review.json" else data
         original["parallel"] = dict(
-            format="bhaashik.parallel/1", flags=["direction-reversed", "gap", "unicode"]
+            format="bhaashik.parallel/1",
+            flags=["direction-reversed", "gap", "unicode", "trace-provisional"],
         )
         path.write_text(json.dumps(data) + "\n")
         manifest["sha256"][name] = file_hash(path)
     (tmp_path / "manifest.json").write_text(json.dumps(manifest))
     assert validate_review(tmp_path)["approved_proposal_warnings"] == {
-        "one": ["direction-reversed", "gap"]
+        "one": ["direction-reversed", "gap", "trace-provisional"]
     }
 
 

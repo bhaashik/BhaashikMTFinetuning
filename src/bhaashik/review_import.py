@@ -172,7 +172,7 @@ def validate_review(folder, *, strict_languages=None, holdouts=()):
                 reasons.update(
                     f
                     for f in info["flags"]
-                    if f.startswith("direction-")
+                    if f.startswith(("direction-", "trace-"))
                     or f in {"gap", "duplicate-document"}
                     or (
                         strict_languages

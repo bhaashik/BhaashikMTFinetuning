@@ -221,3 +221,36 @@ Rebuild with identical files, input order, versions and seed. Compare
 manifest hashes and output files. A review edit can change grouping and
 assignments. Freeze final evaluation documents before comparing models.
 The older splitter and import commands keep their existing defaults.
+
+## Screen recovered pairs against a frozen plan
+
+Use the Phase 3 plan, the exact original inputs in order, and every subsequent
+protected queue. Repeat --base, --holdout, --extra or --input as needed.
+Each --input combines raw, unsegmented parallel JSONL with unresolved
+document IDs and EmbedAlign's hints from the corresponding ordered trace.
+Keep the ID namespace and source revision fixed.
+
+```sh
+python -m bhaashik.recover preview/manifest.json recovery \
+  --base candidates.jsonl --holdout holdouts.jsonl \
+  --extra calibration.jsonl --extra validation.jsonl \
+  --input bho-pairs.jsonl bho-hints.jsonl \
+  --input mai-pairs.jsonl mai-hints.jsonl \
+  --input mag-pairs.jsonl mag-hints.jsonl
+```
+
+The screen rebuilds the original manifest and refuses discrepancies.
+It freezes development, test, every excluded row and the supplied reserves.
+It checks IDs, case-folded NFC text with collapsed whitespace on either
+side, and all candidate documents. Exact repeated pairs are screened in
+ID order. Inspect report.json for hashes and excluded IDs. pending.jsonl
+contains candidates for review only. Inputs and split assignments stay
+unchanged. The screen cannot detect paraphrases or missing reserve files.
+
+Prepare pending rows in PyAlign, run preserve with --check-direction,
+and start review without automatic acceptance. Inspect original files
+before confirming provenance. Strict intake blocks trace warnings.
+After adjudication keep a separate verified revision, repeat leakage
+checks on corrected text and document IDs, and retain the frozen dev and
+test files when evaluating a training extension. Never silently re-split
+a benchmark to accommodate newly recovered examples.
