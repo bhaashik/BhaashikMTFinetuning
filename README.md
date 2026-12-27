@@ -131,3 +131,7 @@ BhaashikMTFinetuning/
 Use [the shared notebook](notebooks/05_bmm_gpu.ipynb) on Colab, Kaggle,
 Lightning AI Studio or local CUDA. Read the [protocol](docs/bmm-experiments.md#phase-55-gpu-protocol)
 before transferring private data or enabling IndicTrans2 custom code.
+
+For a standalone run without a checkout, use [Phase56.ipynb](notebooks/Phase56.ipynb)
+and the [step-by-step Colab and Kaggle guide](docs/phase56-colab-kaggle.md).
+The private development bundle is distributed separately.
