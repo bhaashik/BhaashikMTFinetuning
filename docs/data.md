@@ -297,3 +297,5 @@ the bundle. Train and dev checksums are checked before loading the model.
 Use the untouched model on reviewed dev first, inspect token coverage and
 truncation, and compare against source copying. Keep test for final scoring.
 See [BMM results](BMM-CORPUS-REPAIR.md) for the scope of the smoke tests.
+
+See [matched NLLB and IndicTrans2 development experiments](bmm-experiments.md) for checkpoint requirements, native coverage and controlled LoRA comparisons.

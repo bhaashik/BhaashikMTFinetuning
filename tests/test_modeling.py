@@ -169,3 +169,24 @@ def test_frozen_recipes_all_routes(tiny_model, tmp_path):
     paths["test"].write_text(paths["test"].read_text()+"\n")
     with pytest.raises(ValueError,match="audit mismatch"):
         recipes(tmp_path,tmp_path/"bad",str(tiny_model))
+
+
+def test_controlled_runs(tiny_model,tmp_path):
+    from bhaashik.controlled import controlled
+    from bhaashik.data import write_json, file_hash
+    for i,lang in enumerate(["bho_Deva","mai_Deva","mag_Deva"]):
+        d=tmp_path/(lang+"-hin_Deva")
+        d.mkdir()
+        hashes={}
+        for split,text in [("train","घर"),("dev","किताब")]:
+            path=d/(split+".jsonl")
+            row=dict(id=lang+split,document_id=lang+split,source_lang=lang,target_lang="hin_Deva",
+                     source=text+" "+str(i),target="यह "+text+" "+str(i))
+            path.write_text(json.dumps(row))
+            hashes[split]=file_hash(path)
+        write_json(d/"config.json",dict(src_lang=lang,tgt_lang="hin_Deva",model=str(tiny_model),
+            release_sha256="synthetic",split_sha256=hashes,mode="lora",revision=None,batch_size=1,
+            gradient_accumulation_steps=1,learning_rate=.0002,precision="fp32",lora_rank=2,gradient_checkpointing=False))
+    report=controlled(tmp_path,tmp_path/"smoke",steps=1,beams=1,limit=12)
+    assert len(report["results"])==4
+    assert len(report["results"]["multilingual"])==3

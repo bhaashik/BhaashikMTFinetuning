@@ -69,7 +69,7 @@ def _write_predictions(rows, predictions, output_path):
 
 
 def run_indictrans2_dev(dev_path, output_path, src, tgt, model_id=None,
-                        batch_size=4, allow_remote_code=False, beams=5):
+                        batch_size=4, allow_remote_code=False, beams=5, token_limit=None):
     """Opt-in upstream IndicTrans2 with the official IndicProcessor pipeline.
 
     Requires optional IndicTransToolkit and accepted HF model terms. The model
@@ -102,9 +102,11 @@ def run_indictrans2_dev(dev_path, output_path, src, tgt, model_id=None,
         for i in range(0, len(rows), batch_size):
             batch = [row["source"] for row in rows[i:i+batch_size]]
             prepared = processor.preprocess_batch(batch, src_lang=src, tgt_lang=tgt)
-            encoded = tokenizer(prepared, padding="longest", truncation=True,
+            limits = {} if token_limit is None else {"max_length": token_limit}
+            encoded = tokenizer(prepared, padding="longest", truncation=True, **limits,
                                 return_tensors="pt", return_attention_mask=True).to(device)
-            generated = model.generate(**encoded, num_beams=beams, max_length=256)
+            generation = {"max_length": 256} if token_limit is None else {"max_new_tokens": token_limit}
+            generated = model.generate(**encoded, num_beams=beams, **generation)
             decoded = tokenizer.batch_decode(generated, skip_special_tokens=True)
             predictions.extend(processor.postprocess_batch(decoded, lang=tgt))
     result = _write_predictions(rows, predictions, output_path)
