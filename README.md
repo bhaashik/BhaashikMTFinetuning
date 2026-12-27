@@ -133,5 +133,5 @@ Lightning AI Studio or local CUDA. Read the [protocol](docs/bmm-experiments.md#p
 before transferring private data or enabling IndicTrans2 custom code.
 
 For a standalone run without a checkout, use [Phase56.ipynb](notebooks/Phase56.ipynb)
-and the [step-by-step Colab and Kaggle guide](docs/phase56-colab-kaggle.md).
+and the [step-by-step Colab, Kaggle, Lightning AI and local GPU guide](docs/phase56-colab-kaggle.md).
 The private development bundle is distributed separately.

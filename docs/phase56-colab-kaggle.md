@@ -1,6 +1,9 @@
-# Phase 5.6 on Colab and Kaggle
+# Phase 5.6 on Colab, Kaggle, Lightning AI and local GPUs
 
-Run Colab first. Kaggle reuses the exact checkpoint revisions from Colab.
+Start with Colab, Lightning AI or local CUDA. Leave both revision strings
+empty for the first reference run and save the two hashes from cell 5.
+Use those same hashes everywhere else. Kaggle always requires both.
+The examples below assume Colab is the reference.
 Each run translates the same 567 pending development examples into Hindi.
 The notebook embeds the inference modules from commit `a0feb8a`. No project
 checkout or GitHub credentials are needed. GPU time, internet access and
@@ -9,7 +12,7 @@ space for both pretrained checkpoints are required.
 ## Prepare once
 
 1. Download [Phase56.ipynb](https://github.com/bhaashik/BhaashikMTFinetuning/blob/refactor/parallel-data/notebooks/Phase56.ipynb)
-   using **Download raw file**. Use the same clean notebook on both hosts.
+   using **Download raw file**. Use the same clean notebook on every host.
 2. Obtain the private `bmm-dev.zip` from the corpus maintainer. Keep the
    filename and contents unchanged. The notebook checks the expected ZIP
    digest or individual file digests for an extracted dataset. The notebook contains
@@ -82,6 +85,90 @@ results separately. This is development inference with four beams and a
    via the displayed link or from `/kaggle/working`. Save its printed
    SHA-256 before stopping the session. Keep the outputs private.
 
+## Lightning AI Studio
+
+1. Sign in to [Lightning AI](https://lightning.ai/). Create a private
+   Studio or use a Studio whose members are authorized to see the corpus.
+   Check storage, GPU credits and the idle shutdown setting.
+2. In the Studio file browser, create a private folder outside any Git
+   checkout, for example `/teamspace/studios/this_studio/bmm-private`.
+   Upload the clean notebook and `bmm-dev.zip` there. Use the actual
+   folder path shown by your Studio.
+3. Select an NVIDIA GPU in the machine selector. Wait for the switch to
+   complete, then open the notebook and choose a Python kernel with
+   CUDA-enabled PyTorch. Confirm `nvidia-smi` works in the Studio terminal.
+4. Run **cell 1** and restart the kernel. Continue from **cell 2**.
+   Leave `HOST = 'auto'` if detection works. Set `HOST = 'lightning'`
+   to override it. Set `WORK_DIR` to the private folder above if the
+   kernel starts elsewhere. With an empty `DATA_PATH`, the notebook
+   expects `bmm-dev.zip` directly inside that folder.
+5. Paste the two reference hashes into `NLLB_REV` and `INDIC_REV`.
+   Match the reference batch size and trial ID. Run **cell 2** and check
+   for `lightning`, a GPU name and the intended private path. Correct the
+   settings and rerun cell 2 before continuing if necessary.
+6. Run **cells 3 and 4**. Check for **Runner ready** and row counts
+   228, 285 and 54. Run **cell 5** with the read token at the hidden
+   prompt. Confirm the printed revisions match the reference.
+7. Run **cell 6** for NLLB. Optionally run cell 8 for a partial backup.
+   Review the linked custom code before setting `APPROVE_INDIC_CODE = True`
+   and running **cell 7**. Check both models completed all three routes.
+8. Run **cell 8**. In the Studio file browser download
+   `phase56-lightning-trial-01-complete.zip` from the printed directory
+   and save the printed digest. Stop the GPU machine after confirming
+   the transfer. Closing the notebook alone may leave the machine running.
+
+## Local NVIDIA GPU
+
+1. Use a private directory outside source control and cloud sync. The
+   following commands target Linux or WSL2 with NVIDIA GPU support.
+   Run `nvidia-smi` to verify the driver and available memory. Install
+   Python 3.11 or 3.12 and create a dedicated environment.
+
+   ```bash
+   mkdir -p "$HOME/bmm-private"
+   cd "$HOME/bmm-private"
+   python3.11 -m venv .venv
+   source .venv/bin/activate
+   python -m pip install --upgrade pip
+   python -m pip install jupyterlab ipykernel
+   ```
+
+2. Use the [PyTorch installer](https://pytorch.org/get-started/locally/)
+   to select your OS, pip and a CUDA build supported by your driver.
+   Run its install command inside the activated environment. Verify CUDA
+   and register the kernel. If the first command fails, fix driver or
+   PyTorch compatibility before starting Jupyter.
+
+   ```bash
+   python -c "import torch; assert torch.cuda.is_available(); print(torch.cuda.get_device_name())"
+   python -m ipykernel install --user --name bmm56 --display-name "BMM 5.6 GPU"
+   python -m jupyter lab
+   ```
+
+3. Open the local Jupyter URL privately. Upload or copy the notebook and
+   ZIP to the private directory. Select **BMM 5.6 GPU** as the kernel.
+   Run **cell 1** and restart the kernel. Internet access is required
+   for package installation and the checkpoint downloads in cell 5.
+4. In **cell 2** set `HOST = 'local'` or keep automatic detection.
+   Set `WORK_DIR = '~/bmm-private'` for the example above. To keep data on
+   another disk, set `DATA_PATH` to the absolute ZIP path or the extracted
+   directory containing `manifest.json`. Empty paths use the current
+   kernel directory for work and the ZIP in that work directory.
+5. Paste both reference revisions and match the batch size and trial ID.
+   Run **cell 2**. Verify the local GPU name and output path. Run **cells
+   3 and 4** and verify the row counts in the table. Run **cell 5**,
+   enter the read token and confirm both revisions.
+6. Run **cell 6**. Review the IndicTrans2 implementation at the printed
+   revision. If approved, set the cell 7 switch to true and run **cell 7**.
+   Verify three routes per model. Run **cell 8** and save the printed hash.
+7. In the private work directory verify the archive, then shut down
+   Jupyter and deactivate the environment.
+
+   ```bash
+   sha256sum phase56-local-trial-01-complete.zip
+   python -m zipfile -t phase56-local-trial-01-complete.zip
+   ```
+
 ## Return results for comparison
 
 1. Open each ZIP locally. Expect `revisions.json` and the directories
@@ -89,7 +176,7 @@ results separately. This is development inference with four beams and a
    `report.json` and predictions for all three sources. A complete filename
    indicates all three reports exist. The evaluator checks their integrity.
 2. Attach the original ZIPs and their printed digests to the private
-   experiment conversation. One host can be evaluated while the other runs.
+   experiment conversation. Send each archive as it finishes.
    Never include credentials or model weights. Keep archives outside Git.
 3. Request paired BLEU and chrF++ by language, document bootstrap intervals,
    error analysis and cross-host prediction checks. The standalone notebook
@@ -103,7 +190,7 @@ results separately. This is development inference with four beams and a
 - **Input rejected** — check the upload filename, private dataset attachment
   and original bundle version. Do not disable checksum checks.
 - **GPU memory exhausted** — set `BATCH = 2` and `TRIAL = 'trial-02'`
-  on both hosts. Reuse the pinned revisions and rerun from cell 2.
+  on every host. Reuse the pinned revisions and rerun from cell 2.
 - **Interrupted model run** — use cell 8 while the session is available.
   A partial archive preserves finished reports. Rerun the failed cell in
   the same session if possible. Completed reports are reused, so choose
