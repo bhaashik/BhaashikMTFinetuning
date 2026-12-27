@@ -96,7 +96,7 @@ pretrained translation quality or determine a winning model.
 
 ## Phase 5.5 GPU protocol
 
-Use [05_bmm_gpu](../notebooks/05_bmm_gpu.ipynb) unchanged across hosts.
+Use [05_bmm_gpu](https://github.com/bhaashik/BhaashikMTFinetuning/blob/refactor/parallel-data/notebooks/05_bmm_gpu.ipynb) unchanged across hosts.
 This protocol measures pretrained development inference. Pending references
 support diagnostics only. Keep the controlled training workflow above on
 reviewed releases and keep test data off these machines.
@@ -149,3 +149,30 @@ Use identical input representations throughout a comparison. The host
 override labels a run without provisioning hardware. CPU model execution
 requires explicit --allow-cpu for smoke testing. All previous baselines
 and controlled commands retain their defaults.
+
+## Phase 5.6 paired GPU evaluation
+
+Use the same private development ZIP for both models. Enable the Maithili
+proxy in the IndicTrans2 cell for the full three-pair experiment. The shared
+notebook now writes paired.json before archiving a complete proxy trial.
+For an existing trial use the extracted model directories directly.
+
+```bash
+python -m bhaashik.paired_gpu trial/nllb trial/indictrans2 trial/paired.json --samples 1000 --seed 42
+```
+
+Read each route separately. The report recomputes BLEU and chrF++ from the
+predictions. It includes the source-copy control and NLLB baseline scores.
+Positive deltas favor IndicTrans2. The percentile intervals use paired
+resampling of whole documents with replacement. The pending Phase 4 bundle
+has 13 Bhojpuri, 7 Maithili and 4 Magahi document IDs. Especially with four
+units, uncertainty estimates can be unstable. Use the results for diagnosis
+only until references are adjudicated. Only Maithili compares two native
+routes. Keep the proxy outcomes separate.
+
+Use trusted run directories. The evaluator checks reported CUDA metadata,
+report and prediction hashes, settings, routes, inputs and paired record
+content. These checks cannot authenticate hardware or prove weight origin.
+Keep the original reports, pinned model revisions, runtime metadata and
+input digest with each comparison. Compare hosts separately using EmbedAlign.
+No GPU scores were available during implementation.
