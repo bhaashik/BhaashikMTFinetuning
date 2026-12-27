@@ -1,5 +1,7 @@
 # Data contract and provenance
 
+See the [BMM corpus repair report](BMM-CORPUS-REPAIR.md) for historical cleaning, alignment experiments and the human validation procedure.
+
 > **Project scope** — [BhaashikMTFinetuning](https://github.com/bhaashik/BhaashikMTFinetuning/tree/refactor/parallel-data#project-scope) validates and splits sentence pairs for MT experiments.
 > If using the [PyAlign reviewer](https://github.com/bhaashik/BhaashikPyAlign/blob/refactor/reconcile-pyalign/docs/REVIEW.md), import the approved MT JSONL.
 > Keep review project JSON for editing and A3 for word alignment.
