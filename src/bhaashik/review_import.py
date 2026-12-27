@@ -33,7 +33,40 @@ def duplicate_documents(rows):
     return [ids for ids in groups.values() if len(ids) > 1]
 
 
-def validate_review(folder):
+def quality_gate(project, expected, languages, warnings):
+    """Require explicit named decisions for each side of the MT review."""
+    src, tgt = languages
+    if not src.strip() or not tgt.strip() or src.split("_")[0] == tgt.split("_")[0]:
+        raise ValueError("Specify two different languages")
+    if warnings:
+        raise ValueError(
+            f"Resolve proposal warnings before strict import: {list(warnings)[:10]}"
+        )
+    approvals = {}
+    for edit in project["history"]:
+        actor = edit["actor"].strip().casefold()
+        manual = actor and actor != "anonymous" and not actor.startswith("automatic")
+        before = {r["id"]: r for r in edit["before"]}
+        for row in edit["after"]:
+            old = before.get(row["id"], {})
+            for level in ("translation", "sentence"):
+                key = (row["id"], level)
+                if row["decisions"][level] != "Approved":
+                    approvals.pop(key, None)
+                elif old.get("decisions", {}).get(level) != "Approved":
+                    approvals[key] = manual and edit["action"] in ("Approved", "Decide")
+    for row in expected:
+        if (row.get("source_lang"), row.get("target_lang")) != (src, tgt):
+            raise ValueError(f"Unexpected language direction at {row['id']}")
+        if normalized(row["source"]) == normalized(row["target"]):
+            raise ValueError(f"Identical bilingual text at {row['id']}")
+        if not all(
+            approvals.get((row["id"], level)) for level in ("translation", "sentence")
+        ):
+            raise ValueError(f"Named manual approvals required at {row['id']}")
+
+
+def validate_review(folder, *, strict_languages=None, holdouts=()):
     """Verify local file integrity, accounting and agreement with human decisions."""
     root = Path(folder)
     manifest = json.loads((root / "manifest.json").read_text(encoding="utf8"))
@@ -139,13 +172,28 @@ def validate_review(folder):
                 reasons.update(
                     f
                     for f in info["flags"]
-                    if f.startswith("direction-") or f in {"gap", "duplicate-document"}
+                    if f.startswith("direction-")
+                    or f in {"gap", "duplicate-document"}
+                    or (
+                        strict_languages
+                        and (f.endswith(("-language", "-script")) or f == "unmatched")
+                    )
                 )
         if reasons:
             flagged[r["id"]] = sorted(reasons)
+    paths = {"approved": approved}
+    paths.update({f"holdout-{i}": path for i, path in enumerate(holdouts)})
+    if strict_languages:
+        if (
+            groups["pending"]
+            or groups["flagged"]
+            or any(r["status"] != "Rejected" for r in groups["unmatched"])
+        ):
+            raise ValueError("Resolve pending, flagged and unmatched rows first")
+        quality_gate(project, expected, strict_languages, flagged)
     return {
         "review_counts": counts,
-        "audit": audit({"approved": approved}),
+        "audit": audit(paths, reject_within_split_duplicates=bool(strict_languages)),
         "duplicate_documents": duplicate_documents(expected),
         "approved_proposal_warnings": flagged,
     }
@@ -155,8 +203,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
     parser.add_argument("--output", type=Path, help="Copy approved JSONL to a new path")
+    parser.add_argument("--strict-languages", nargs=2, metavar=("SOURCE", "TARGET"))
+    parser.add_argument("--holdout", type=Path, action="append", default=[])
     args = parser.parse_args()
-    report = validate_review(args.folder)
+    report = validate_review(
+        args.folder, strict_languages=args.strict_languages, holdouts=args.holdout
+    )
     if args.output:
         with (
             (args.folder / "approved.jsonl").open("rb") as src,

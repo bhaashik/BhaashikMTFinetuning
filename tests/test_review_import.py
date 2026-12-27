@@ -99,3 +99,32 @@ def test_warning_provenance(tmp_path):
     assert validate_review(tmp_path)["approved_proposal_warnings"] == {
         "one": ["direction-reversed", "gap"]
     }
+
+
+def test_quality_gate(tmp_path):
+    from bhaashik.review_import import quality_gate
+
+    export(tmp_path)
+    with pytest.raises(ValueError, match="language direction"):
+        validate_review(tmp_path, strict_languages=("bho", "hin"))
+    with pytest.raises(ValueError):
+        validate_review(tmp_path, holdouts=[tmp_path / "approved.jsonl"])
+    record = dict(id="x", source_lang="bho", target_lang="hin", source="ई", target="यह")
+    row = dict(id="x", decisions=dict(translation="Approved", sentence="Approved"))
+    edit = dict(
+        actor="Reviewer",
+        action="Approved",
+        before=[dict(id="x", decisions={})],
+        after=[row],
+    )
+
+    def check(warnings=None):
+        quality_gate(dict(history=[edit]), [record], ("bho", "hin"), warnings)
+
+    check()
+    with pytest.raises(ValueError):
+        check({"x": ["gap"]})
+    for actor in ["Anonymous", "automatic · DP minimum 0.5", ""]:
+        edit["actor"] = actor
+        with pytest.raises(ValueError):
+            check()

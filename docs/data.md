@@ -161,3 +161,24 @@ rows originating from direction, gap or duplicate-document warnings, and
 Check these groups before splitting a dataset. Warnings preserve provenance
 even when reviewers have corrected a proposal. They do not remove examples,
 reverse language direction or bypass the existing validation rules.
+
+### Strict reviewed training intake
+
+```sh
+bhaashik-review-import exported --strict-languages bho_Deva hin_Deva --holdout dev.jsonl --holdout test.jsonl --output train.jsonl
+```
+
+Strict intake requires exact language tags, distinct bilingual text and
+named manual approval transitions for both translation and sentence alignment.
+Reviewer identities are self-reported. Anonymous and automatic approvals
+do not qualify. Make fresh explicit decisions after undo or redo if needed.
+Resolve pending and flagged items and reject remaining unmatched items.
+Approved examples with original direction, language, script, gap or
+duplicate-document warnings block strict intake even after editing. Reprepare
+corrected inputs and review them again before strict export. Strict mode
+rejects repeated pairs within any supplied split.
+
+Repeat --holdout to audit external splits for overlapping IDs, documents,
+normalized sources and pairs before copying approved data. Without holdouts
+only the approved file is audited. Both options are independent. Existing
+commands without these options keep the original intake policy.
