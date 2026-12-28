@@ -1,0 +1,105 @@
+# BMM translation research at Phase 5.6
+
+The standalone GPU workflow is ready for a baseline run. Pretrained results
+are still pending. Keep the three refactor branches separate from main.
+
+| Component | Branch | Recovery revision | Responsibility |
+|---|---|---|---|
+| BhaashikPyAlign | refactor/reconcile-pyalign | f13ae8d | Review, adjudication, batching, private development export |
+| BhaashikEmbedAlign | refactor/corpus-alignment | d3ed4e6 | Document tracing, direction evidence and cross-host checks |
+| BhaashikMTFinetuning | refactor/parallel-data | 40aae57 | Split protection, inference, paired evaluation |
+
+## Current state and next action
+
+Start with [the terminal menu](scripts/ui/README.md). Run
+`python scripts/ui/launch.py --list` from this checkout. The master
+generates independent launchers from the catalog with `--export NEW_DIR`.
+The companion repositories provide the alignment, review and audit code.
+
+The original six input files were recovered privately. Repeating the trace
+gave 15,684 unique same-line matches, 3,349 ambiguous pairs and 48 missing
+pairs. The historical frozen queues, review selections and plan were
+unavailable. [R1](docs/phase56-r1.md) is a new development-only cohort.
+The standalone notebook, offline verifier and replay script share its
+expected archive digest. Store source files, traces and the replay plan in
+private storage independent of any execution environment.
+
+The next experiment is a matched pair of pretrained GPU runs on R1.
+Collect the complete private result archive and checkpoint revisions
+before repeating on another host. No pretrained GPU results are claimed.
+If the old manifests reappear, check overlap by document and normalized
+text before using historical data. Quarantine all other records meanwhile.
+
+## Historical data boundary
+
+Start with the [repair report](docs/BMM-CORPUS-REPAIR.md) and
+[release procedure](docs/data.md#reproducible-reviewed-releases).
+The six source files contain 19,081 pairs. Check that Git LFS has
+materialized the original document files before tracing either side.
+Retain ambiguous matches and line offsets for review. Never automatically
+swap or approve a row based on a direction score.
+
+The historical plan reserved the original calibration and validation
+examples, matching texts and candidate documents. The replacement queues
+did not retire those reservations. A seed and the row counts alone cannot
+reproduce the plan. Recover the original reservation records and frozen
+manifest before rebuilding the queues. Keep test references isolated.
+
+All 4,480 training, 567 development and 542 test candidates were pending
+review. The 39 context-based suggestions and 107 repeated groups need
+separate adjudication. Keep structural editing opt-in. Preserve reviewer
+decisions and provenance separately from automated suggestions.
+
+## Resume development inference
+
+1. Verify the private R1 bundle with
+   `python scripts/ui/launch.py verify-r1 /private/bmm-dev-r1.zip`.
+   Use the [R1 notebook](notebooks/Phase56-R1.ipynb). For a historical
+   replay only, pair the original Phase56.ipynb with its original bundle.
+2. Follow the [four-host guide](docs/phase56-colab-kaggle.md). Pin both
+   model revisions from the reference run. Use four beams, batch size four
+   and a 128-token limit across hosts. Keep tokens out of saved notebooks.
+3. Compare NLLB-200 distilled 600M with IndicTrans2 Indic-to-Indic distilled
+   320M. Only Maithili has a native route in both. Label Bhojpuri and
+   Magahi IndicTrans2 results as Maithili proxy runs.
+4. Follow the [paired protocol](docs/bmm-experiments.md#phase-56-paired-gpu-evaluation)
+   to match IDs and revisions, then report BLEU and chrF++ with paired
+   document bootstrap intervals (1,000 draws, seed 42). Check paired.json
+   and run the evaluator separately if absent. Inspect translation errors
+   and prediction differences across hosts before interpreting deltas.
+
+The historical development sets span 13 Bhojpuri, 7 Maithili and 4 Magahi
+documents. Report that limited coverage alongside uncertainty. Source-copy
+scores in the repair report measure overlap only. Review reference quality,
+baseline evidence and split integrity before starting fine-tuning.
+
+Keep corpora, manifests containing examples, review projects, predictions
+and runtime archives in private storage outside Git. Archive checksums
+and model revisions with each trial.
+
+## Verification at the R1 handoff
+
+| Suite | Passed | Skipped |
+|---|---:|---:|
+| PyAlign Python, including file exchange | 126 | 0 |
+| PyAlign JavaScript | 21 | 0 |
+| EmbedAlign Python | 454 | 24 |
+| MT Python, including both standalone notebooks | 180 | 0 |
+
+The 24 skips are host-specific notebook checks. The MT run emitted 33
+deprecation warnings from datasets and Transformers. CPU verification used
+Python 3.12, PyTorch 2.6.0, Transformers 4.46.3, NumPy 1.26.4 and
+PyArrow 18.1.0. PyArrow 27 rejected that NumPy version. Use writable
+cache directories when the default home is read-only.
+
+Run `PYTHONPATH=src python -m pytest -q` with the train and dev extras.
+Build with `python scripts/build_site.py`, then run
+`PYTHONPATH=src python scripts/check_site.py` with Playwright and Chromium.
+See the sibling handoffs at PyAlign 2b1d04c and EmbedAlign e1c3c02 for their
+commands. These revisions add documentation to the recovery bases above.
+
+All 147 launcher previews passed. The extracted standalone verifier checked
+the ZIP and unpacked files. The private replay matched the frozen ZIP byte
+for byte. Chromium checked site navigation, configuration download, report
+handling and mobile layout. Simulated host tests and tiny CPU training
+fixtures do not establish pretrained quality or GPU availability.

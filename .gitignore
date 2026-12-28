@@ -18,3 +18,11 @@ configs/local-*.json
 *.zip
 .env
 .env.*
+
+# Local research inputs and evaluation outputs
+private/
+**/dev-pending.jsonl
+**/*-trace.jsonl
+phase56-r1-*/
+bmm-human-sen-aligned-corpus/
+scripts/ui/tasks/

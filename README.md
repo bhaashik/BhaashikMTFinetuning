@@ -1,5 +1,7 @@
 # Bhaashik · Hindi-belt neural machine translation
 
+Start with the [interactive task menu](scripts/ui/README.md) for MT, PyAlign and EmbedAlign. Run `python scripts/ui/launch.py` from this checkout.
+
 ## Project scope
 
 See [Phase 1 review import](docs/data.md#import-a-phase-1-review) for checksummed PyAlign exports.
@@ -132,6 +134,7 @@ Use [the shared notebook](notebooks/05_bmm_gpu.ipynb) on Colab, Kaggle,
 Lightning AI Studio or local CUDA. Read the [protocol](docs/bmm-experiments.md#phase-55-gpu-protocol)
 before transferring private data or enabling IndicTrans2 custom code.
 
-For a standalone run without a checkout, use [Phase56.ipynb](notebooks/Phase56.ipynb)
+For current standalone runs, use [Phase56-R1.ipynb](notebooks/Phase56-R1.ipynb)
 and the [step-by-step Colab, Kaggle, Lightning AI and local GPU guide](docs/phase56-colab-kaggle.md).
-The private development bundle is distributed separately.
+The [R1 development bundle](docs/phase56-r1.md) is distributed privately.
+See [HANDOFF.md](HANDOFF.md) for cohort restrictions and remaining work.

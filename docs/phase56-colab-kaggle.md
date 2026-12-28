@@ -1,5 +1,27 @@
 # Phase 5.6 on Colab, Kaggle, Lightning AI and local GPUs
 
+## Select the matching cohort
+
+Use **R1** for new trials. This is a reconstructed, pending development
+set. Its historical membership is unknown. Compare only R1 runs with
+matching model revisions and settings. Never use R1 to report held-out
+test performance or to fit models. Use the original Phase56.ipynb and
+bmm-dev.zip together only for a separate historical replay.
+
+Before uploading, verify the ZIP or the directory containing its manifest
+from the MT checkout. This command needs only Python and prints counts
+without displaying sentences.
+
+```sh
+python scripts/ui/launch.py verify-r1 /private/bmm-dev-r1.zip
+```
+
+See the [reconstruction and isolation rules](phase56-r1.md). Keep the
+source archive, queues and plan off GPU hosts. Upload only the development
+bundle and clean notebook to an authorized private runtime.
+
+## Reference settings
+
 Start with Colab, Lightning AI or local CUDA. Leave both revision strings
 empty for the first reference run and save the two hashes from cell 5.
 Use those same hashes everywhere else. Kaggle always requires both.
@@ -11,9 +33,9 @@ space for both pretrained checkpoints are required.
 
 ## Prepare once
 
-1. Download [Phase56.ipynb](https://github.com/bhaashik/BhaashikMTFinetuning/blob/refactor/parallel-data/notebooks/Phase56.ipynb)
+1. Download [Phase56-R1.ipynb](https://github.com/bhaashik/BhaashikMTFinetuning/blob/refactor/parallel-data/notebooks/Phase56-R1.ipynb)
    using **Download raw file**. Use the same clean notebook on every host.
-2. Obtain the private `bmm-dev.zip` from the corpus maintainer. Keep the
+2. Obtain the private `bmm-dev-r1.zip` from the corpus maintainer. Keep the
    filename and contents unchanged. The notebook checks the expected ZIP
    digest or individual file digests for an extracted dataset. The notebook contains
    no corpus rows. Only use hosts authorized for this corpus.
@@ -38,11 +60,11 @@ results separately. This is development inference with four beams and a
 ## Colab
 
 1. Open [Colab](https://colab.research.google.com/). Choose **File → Upload
-   notebook** and select `Phase56.ipynb`. Keep sharing restricted.
+   notebook** and select `Phase56-R1.ipynb`. Keep sharing restricted.
 2. Under **Runtime → Change runtime type**, select an NVIDIA GPU such as
    T4. Connect and run **cell 1** to install dependencies. Restart the
    session after installation. Continue at cell 2 instead of running all cells.
-3. In the Files sidebar upload `bmm-dev.zip` to `/content/bmm-dev.zip`.
+3. In the Files sidebar upload `bmm-dev-r1.zip` to `/content/bmm-dev-r1.zip`.
 4. In **cell 2** leave both revision strings empty for the first run.
    Keep `BATCH = 4` and `TRIAL = 'trial-01'`. Run it and check that it
    prints the GPU name and a directory under `/content`.
@@ -57,17 +79,17 @@ results separately. This is development inference with four beams and a
 9. Review the custom IndicTrans2 code at the revision link printed by
    cell 5. Only if you approve running it, set `APPROVE_INDIC_CODE = True`
    in **cell 7** and execute it. Check all three counts again.
-10. Run **cell 8**. Save `phase56-colab-trial-01-complete.zip` and its
+10. Run **cell 8**. Save `phase56-r1-colab-trial-01-complete.zip` and its
     printed SHA-256 before releasing the GPU. If the download does not
     start, download the ZIP from the Files sidebar under `/content`.
 
 ## Kaggle
 
 1. In [Kaggle Datasets](https://www.kaggle.com/datasets), create a **private**
-   dataset from `bmm-dev.zip`. Verify visibility before creation. Kaggle
+   dataset from `bmm-dev-r1.zip`. Verify visibility before creation. Kaggle
    may extract the ZIP automatically. Keep the directory structure intact.
 2. Open [Kaggle Code](https://www.kaggle.com/code), create a private notebook
-   and use **File → Import Notebook** to import the clean `Phase56.ipynb`.
+   and use **File → Import Notebook** to import the clean `Phase56-R1.ipynb`.
 3. Select an available GPU accelerator and enable Internet in notebook
    settings. Use **Add Input** to attach your private dataset. Check that
    it appears under `/kaggle/input`. Avoid attaching unrelated datasets.
@@ -81,7 +103,7 @@ results separately. This is development inference with four beams and a
 8. Run **cell 6** for NLLB. After reviewing the pinned IndicTrans2 code,
    enable the approval switch in **cell 7** and run it. Verify both counts
    for each language.
-9. Run **cell 8** and download `phase56-kaggle-trial-01-complete.zip`
+9. Run **cell 8** and download `phase56-r1-kaggle-trial-01-complete.zip`
    via the displayed link or from `/kaggle/working`. Save its printed
    SHA-256 before stopping the session. Keep the outputs private.
 
@@ -92,7 +114,7 @@ results separately. This is development inference with four beams and a
    Check storage, GPU credits and the idle shutdown setting.
 2. In the Studio file browser, create a private folder outside any Git
    checkout, for example `/teamspace/studios/this_studio/bmm-private`.
-   Upload the clean notebook and `bmm-dev.zip` there. Use the actual
+   Upload the clean notebook and `bmm-dev-r1.zip` there. Use the actual
    folder path shown by your Studio.
 3. Select an NVIDIA GPU in the machine selector. Wait for the switch to
    complete, then open the notebook and choose a Python kernel with
@@ -101,7 +123,7 @@ results separately. This is development inference with four beams and a
    Leave `HOST = 'auto'` if detection works. Set `HOST = 'lightning'`
    to override it. Set `WORK_DIR` to the private folder above if the
    kernel starts elsewhere. With an empty `DATA_PATH`, the notebook
-   expects `bmm-dev.zip` directly inside that folder.
+   expects `bmm-dev-r1.zip` directly inside that folder.
 5. Paste the two reference hashes into `NLLB_REV` and `INDIC_REV`.
    Match the reference batch size and trial ID. Run **cell 2** and check
    for `lightning`, a GPU name and the intended private path. Correct the
@@ -113,7 +135,7 @@ results separately. This is development inference with four beams and a
    Review the linked custom code before setting `APPROVE_INDIC_CODE = True`
    and running **cell 7**. Check both models completed all three routes.
 8. Run **cell 8**. In the Studio file browser download
-   `phase56-lightning-trial-01-complete.zip` from the printed directory
+   `phase56-r1-lightning-trial-01-complete.zip` from the printed directory
    and save the printed digest. Stop the GPU machine after confirming
    the transfer. Closing the notebook alone may leave the machine running.
 
@@ -165,8 +187,8 @@ results separately. This is development inference with four beams and a
    Jupyter and deactivate the environment.
 
    ```bash
-   sha256sum phase56-local-trial-01-complete.zip
-   python -m zipfile -t phase56-local-trial-01-complete.zip
+   sha256sum phase56-r1-local-trial-01-complete.zip
+   python -m zipfile -t phase56-r1-local-trial-01-complete.zip
    ```
 
 ## Return results for comparison

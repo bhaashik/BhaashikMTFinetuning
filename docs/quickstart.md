@@ -5,6 +5,19 @@
 
 Choose [Colab](colab.md), [Kaggle](kaggle.md), or a [Titan V desktop](titan-v.md) for platform-specific installation and storage. This guide runs all commands from the repository root. Python 3.10–3.13 is the intended range; local validation covers Python 3.12 / CPU PyTorch 2.5.1 and Python 3.13 / CPU PyTorch 2.6.0; CI covers Python 3.11 and 3.13. GPU workflows still require a real hardware smoke test.
 
+## Find a workflow
+
+Run `python scripts/ui/launch.py` to search the
+[task menu](https://github.com/bhaashik/BhaashikMTFinetuning/blob/refactor/parallel-data/scripts/ui/README.md).
+For the current development experiment, read the [R1 protocol](phase56-r1.md)
+and [GPU host instructions](phase56-colab-kaggle.md). The menu can show
+examples and verify the R1 bundle before model dependencies are installed.
+
+Use separate Python environments for each repository. If an environment
+using NumPy 1.26 reports that PyArrow requires NumPy 2, a tested combination
+on Python 3.12 is NumPy 1.26.4 and PyArrow 18.1.0. Run
+`python -m pip check` after installation.
+
 ## 1. Install and verify mechanics
 
 Clone the repository, activate your platform's Python environment, and install its CUDA-enabled PyTorch as described in the platform guide. Then:

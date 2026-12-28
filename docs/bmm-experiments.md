@@ -152,12 +152,13 @@ and controlled commands retain their defaults.
 
 ## Phase 5.6 paired GPU evaluation
 
-For the standalone notebook, follow the [Colab, Kaggle, Lightning AI and local GPU guide](phase56-colab-kaggle.md). That notebook saves private predictions for subsequent evaluation with the command below.
+For the standalone R1 notebook, follow the [Colab, Kaggle, Lightning AI and local GPU guide](phase56-colab-kaggle.md). That notebook saves private predictions for subsequent evaluation with the command below.
 
 Use the same private development ZIP for both models. Enable the Maithili
-proxy in the IndicTrans2 cell for the full three-pair experiment. The shared
-notebook now writes paired.json before archiving a complete proxy trial.
-For an existing trial use the extracted model directories directly.
+proxy in the IndicTrans2 cell for the full three-pair experiment. The standalone R1 notebook saves model reports and predictions.
+Run the command below after extracting the complete archive. The separate
+05_bmm_gpu notebook can also write paired.json during its own workflow.
+Keep historical and R1 comparisons separate, even when row counts match.
 
 ```bash
 python -m bhaashik.paired_gpu trial/nllb trial/indictrans2 trial/paired.json --samples 1000 --seed 42
