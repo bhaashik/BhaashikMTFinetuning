@@ -103,3 +103,19 @@ the ZIP and unpacked files. The private replay matched the frozen ZIP byte
 for byte. Chromium checked site navigation, configuration download, report
 handling and mobile layout. Simulated host tests and tiny CPU training
 fixtures do not establish pretrained quality or GPU availability.
+
+## Offline error review
+
+Use the [analysis guide](docs/analysis.md) for the five evaluation actions
+added after the R1 handoff. The catalog now has 152 actions. Generate a
+private dashboard from the extracted prediction folders and give each
+reviewer an independent copy. Preserve the analysis JSON with exported
+judgments. Report findings by language and processing route. Automatic
+signals are provisional. The R1 source-copy dashboard exercises the tooling
+without supplying any pretrained or human quality estimates.
+
+### Offline evaluation verification
+
+The MT suite passed 186 tests with 33 warnings, including upstream deprecations. The portable package isolation regression passed separately after collection. PyAlign passed 126 Python and 21 JavaScript tests. EmbedAlign passed 454 tests and skipped 24 conditional notebook checks.
+
+All 152 launcher previews passed. The built wheel contained the matching dashboard template. Browser checks covered the portable and site versions and all 567 R1 copy-control rows. The rebuilt private R1 dashboard and analysis JSON matched the earlier artifacts byte for byte by SHA-256. These checks cover reproducibility and UI behavior. Pretrained model quality, GPU execution and human judgments remain unverified.

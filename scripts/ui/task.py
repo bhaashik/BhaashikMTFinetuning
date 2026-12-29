@@ -131,6 +131,16 @@ def verify_r1(path):
 
 
 FIELDS = {
+    "analyze": ("Predictions JSONL", "New private analysis JSON"),
+    "dashboard": ("Predictions JSONL", "New private report folder"),
+    "compare-runs": ("Candidate run folder", "New private report folder"),
+    "visualize": ("Analysis JSON", "New private HTML"),
+    "review-stats": (
+        "Analysis JSON",
+        "New agreement JSON",
+        "First review",
+        "Second review",
+    ),
     "prepare": ("Source file", "New preparation directory"),
     "propose": ("Proposals JSONL", "New candidate JSONL"),
     "start-review": ("Candidates JSONL", "New project JSON"),

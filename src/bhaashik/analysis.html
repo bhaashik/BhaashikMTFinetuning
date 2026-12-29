@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Bhaashik · Translation review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f0;color:#142f35;font:15px/1.5 system-ui,sans-serif;--green:#00786c;--rust:#aa422a;--rule:#d9e0dc}
+header{background:#103136;color:white}main,header>div{max-width:1320px;margin:auto;padding:24px 4%}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.apart{justify-content:space-between}
+header small{color:#aff1dc}h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,3vw,38px);letter-spacing:-1px}
+h2{font-size:20px;letter-spacing:-.4px}h3{font-size:16px}
+small,.label{font-weight:700;letter-spacing:1.3px;font-size:11px;text-transform:uppercase}
+button,input,select,textarea,.btn{font:inherit;padding:8px 11px;border:1px solid #bfcbc8;border-radius:7px;background:white;color:inherit;max-width:100%;min-width:0}
+button,.btn,summary{cursor:pointer;font-weight:600}button:hover,.btn:hover{background:#e1f2e9;color:#114440}
+button:focus-visible,input:focus,select:focus,textarea:focus{outline:3px solid #52b39a}
+.primary{background:var(--green);color:white;border-color:transparent}header select{color:#103136}
+.muted{color:#50686a;font-size:13px}.notice{background:#fff2d8;color:#714600;padding:12px 16px;border-radius:8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0}
+.box{padding:18px 20px;border:1px solid var(--rule);background:#fff;border-radius:12px;min-width:0}
+#metrics{grid-template-columns:repeat(4,minmax(0,1fr))}.value{font-variant-numeric:tabular-nums;font-size:32px;font-weight:650;letter-spacing:-1px}
+.bar{display:grid;grid-template-columns:minmax(0,1.35fr) 2fr 65px;gap:10px;align-items:center;font-size:13px;margin:4px 0;width:100%;text-align:left;border:0;padding:6px;background:transparent}
+.bar span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.track{background:#eef1ed;border-radius:4px;overflow:hidden}.track i{display:block;height:10px;background:var(--green);border-radius:3px}.track i.alt{background:#9d7e54;margin-top:3px}
+#signals i:not(.alt){background:#bc5e3d}.scroll{max-height:250px;overflow:auto;margin-top:8px}
+#dist{display:flex;align-items:end;height:135px;gap:5px;padding-top:12px}
+#dist button{display:flex;flex:1;flex-direction:column;justify-content:end;height:100%;align-items:center;border:0;font-size:12px;padding:1px}
+#dist i{display:block;width:100%;background:#32768a;border-radius:3px 3px 0 0;min-height:2px}
+#review{margin:22px 0 10px;scroll-margin:12px}
+#filters{margin:12px 0}#search{flex:1;min-width:165px}
+.reviewgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px}
+.segment{padding:12px 0;border-bottom:1px solid var(--rule);overflow-wrap:anywhere}
+.segment p{white-space:pre-wrap;font-size:18px;line-height:1.75;margin-top:5px}
+del{background:#fce0d7;color:#872d18}ins{background:#d6f3e3;color:#005440}
+.tag{display:inline-block;padding:3px 8px;background:#fdf0dc;color:#784c1a;border-radius:6px;font-size:12px;margin:3px}
+#record{overflow-wrap:anywhere}textarea{width:100%;resize:vertical;margin-top:6px}
+.issue{padding:8px 0;border-top:1px solid var(--rule);margin:8px 0}.issue>*{margin:3px 2px}
+#msg{position:sticky;bottom:0;background:#103136;color:white;padding:10px 16px;border-radius:9px}#msg:empty{display:none}
+details{margin-top:14px}summary{font-size:14px}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+[hidden]{display:none!important}button:disabled{opacity:.45;cursor:default}
+@media(max-width:850px){.reviewgrid,.grid{grid-template-columns:1fr}#metrics{grid-template-columns:1fr 1fr}.box{padding:13px}.grid{gap:10px}.value{font-size:26px}input,select,button,.btn{font-size:14px}}
+</style></head><body>
+<header><div class="row apart"><div><small>Bhaashik &nbsp; / &nbsp; Offline evaluation</small><h1>Translation review</h1></div>
+<label>Language route &nbsp; <select id="route"></select></label></div></header>
+<main>
+<div class="row apart"><h2 id="model"></h2><span id="size" class="muted"></span></div>
+<p id="notice" class="notice" style="margin-top:12px"></p>
+<div class="grid" id="metrics"></div>
+<p class="muted" id="uncertainty"></p>
+<div class="grid">
+<section class="box"><h2>Review signals</h2><p class="muted"><span id="signalLegend"></span> Select a signal to inspect its rows.</p><div class="scroll" id="signals"></div></section>
+<section class="box"><div class="row apart"><h2>Corpus chrF++</h2><select aria-label="Breakdown" id="slice"><option value="length">Source words</option><option value="document_id">Document</option><option value="domain">Domain</option><option value="provenance">Provenance</option></select></div><p id="legend" class="muted"></p><div class="scroll" id="breakdown"></div></section>
+<section class="box"><h2>Sentence chrF++</h2><p class="muted">Rows by score band. Select a bar to inspect a band.</p><div id="dist"></div><p id="outcomes" class="muted"></p></section>
+<section class="box"><h2>Frequent word edits</h2><p class="muted" id="editstats"></p><div class="scroll" id="edits"></div></section></div>
+<details class="box"><summary>Metric definitions, settings and input fingerprints</summary>
+<p>BLEU uses 13a tokenization. chrF++ includes word bigrams. Higher is better for both. Lower TER is better. Intervals resample complete units with replacement. Differences are candidate minus baseline. Word edits minimize whitespace-token insertions, deletions and substitutions after NFC normalization. Valid paraphrases and reference defects can cause differences.</p><pre id="metadata"></pre></details>
+<section class="box" id="human" hidden style="margin-top:14px"><h2>Saved judgments · current route</h2><p class="muted" id="humanstats"></p><div class="scroll" id="categories"></div></section>
+<section id="review" class="box">
+<div class="row apart"><h2>Inspect and annotate</h2><span id="progress"></span></div>
+<div class="row" id="filters"><input id="search" aria-label="Search rows" placeholder="ID, document or text"><select id="flag" aria-label="Review signal"></select><select id="state" aria-label="Review status"><option value="">All statuses</option><option>Pending</option><option>Reviewed</option><option>With issues</option></select>
+<select id="order" aria-label="Order"><option value="low">Lowest chrF++</option><option value="high">Highest chrF++</option><option value="original">Input order</option></select><button id="reset">Reset filters</button></div>
+<div class="row apart"><strong id="position"></strong><div class="row"><button id="prev">← Previous</button><button id="next">Next →</button></div></div>
+<div id="panel" class="reviewgrid">
+<div><div id="record"></div><div id="text"></div></div>
+<div><h3>Human judgment</h3><p class="muted">1 = unusable · 3 = partial · 5 = fully adequate or fluent</p>
+<div class="row"><label>Adequacy <select id="adequacy"></select></label><label>Fluency <select id="fluency"></select></label></div>
+<div id="issues"></div><button id="add">+ Add issue</button>
+<p class="muted">Leave issues empty for an acceptable translation. For missing words, cite the source or reference.</p>
+<label>Suggested correction<textarea id="correction" rows="2"></textarea></label>
+<label>Reviewer notes<textarea id="notes" rows="2"></textarea></label>
+<div class="row"><button class="primary" id="save">Save judgment &amp; next</button><button id="undo">Discard draft</button></div></div>
+</div>
+<hr style="border:0;border-top:1px solid #dae2de;margin:18px 0">
+<div class="row"><input id="reviewer" aria-label="Reviewer code" placeholder="Reviewer code"><button id="download" class="primary">Export judgments</button><label class="btn">Resume JSON<input type="file" accept=".json" hidden id="upload"></label></div>
+<p class="muted">Private data. Save each judgment, then export before closing. This page keeps changes only in memory. Resume with a file from this exact analysis.</p>
+</section><p id="msg" role="status"></p>
+</main>
+<script type="application/json" id="data">__ANALYSIS__</script>
+<script>
+"use strict";
+const D=JSON.parse(document.getElementById("data").textContent);
+const $=id=>document.getElementById(id);
+const el=(tag,t='',cls='')=>{const e=document.createElement(tag);e.textContent=t;e.className=cls;return e};
+const option=(s,x,t=x)=>s.add(new Option(t,x));
+const fmt=x=>x.toFixed(2), delta=x=>(x>0?'+':'')+fmt(x), message=t=>$('msg').textContent=t;
+let rows=[],view=[],pos=0,rule=null,dirty=false,unexported=false,marked=new Map();
+const all=new Map(D.rows.map(r=>[r.id,r]));
+const allow=()=>{if(!dirty)return true;message('Save the current judgment or discard the draft first.');return false};
+const range=ci=>ci?ci.map(fmt).join(' to '):'unavailable';
+const status=info=>{
+ const entry=info.routes[$('route').value.split(' ')[0]];
+ return info.system+(entry?' · '+entry.status+(entry.status==='proxy'?' via '+entry.processor:''):' · file')
+};
+function bar(parent,title,value,scale,label,action,second){
+ const button=el('button','','bar');button.title=title+' · '+label;
+ const track=el('span','','track');
+ for(const [v,cls] of [[value,''],[second,'alt']])if(v!=null){
+ const fill=el('i','',cls); fill.style.width=Math.min(100,v*100/scale)+'%';track.append(fill)}
+ button.append(el('span',title),track,el('span',label));button.onclick=action;$(parent).append(button)
+}
+function drill(name,condition){
+ if(!allow())return;
+ clear();rule={name,condition};filter();$('review').scrollIntoView()
+}
+function breakdown(){
+ const field=$('slice').value;$('breakdown').replaceChildren();
+ for(const x of D.routes[$('route').value].slices[field]){
+ const title=x.name+' ('+x.n+')';
+ bar('breakdown',title,x.prediction,100,fmt(x.prediction),()=>drill(title,r=>(r[field]??'Unspecified')===x.name),x.baseline);
+ if(D.baseline)$('breakdown').lastChild.title+=' · baseline '+fmt(x.baseline)
+ }
+}
+function render(){
+ const route=$('route').value,s=D.routes[route],ci=s.intervals;
+ rows=D.rows.filter(r=>r.route===route);
+ $('model').textContent=status(D.system)+(D.baseline?'   vs   '+status(D.baseline):'');
+ $('notice').textContent=(D.r1?'R1 · Pending development references. Historical overlap unknown. ':D.system.pending?'Pending development references. ':'')+(D.system.system==='copy'?'Source-copy control measures overlap only. ':'')+'Signals are review leads. Only saved human judgments count as annotations.';
+ $('size').textContent=s.n+' rows · '+ci.units+' '+ci.unit+' units';
+ $('metrics').replaceChildren();
+ for(const [k,name] of [['bleu','BLEU ↑'],['chrfpp','chrF++ ↑'],['ter','TER ↓'],['exact','Exact match']]){
+ const box=el('article','','box'),a=s.prediction[k];
+ box.append(el('div',name,'label'),el('div',k==='exact'?a+' / '+s.n:fmt(a),'value'));
+ if(D.baseline)box.append(el('p','Baseline '+fmt(s.baseline[k])+' · Δ '+delta(a-s.baseline[k]),'muted'));
+ if(ci[k])box.append(el('p','95% '+(D.baseline?'Δ ':'')+range(ci[k][D.baseline?'delta':'prediction']),'muted'));
+ $('metrics').append(box)}
+ $('uncertainty').textContent=ci.samples+(D.baseline?' paired':'')+' bootstrap draws · seed '+ci.seed+'. '+(ci.warning||'');
+ $('signals').replaceChildren();$('flag').replaceChildren();option($('flag'),'','All signals');
+ $('signalLegend').textContent=D.baseline?'Candidate / baseline counts. Red and brown bars may overlap across signals.':'Counts can overlap.';
+ const signalNames=new Set([...Object.keys(s.flags),...Object.keys(s.baseline_flags||{})]);
+ for(const key of [...signalNames].sort((a,b)=>(s.flags[b]||0)-(s.flags[a]||0))){
+ const n=s.flags[key]||0,m=s.baseline_flags?.[key]||0;
+ const name=key.replaceAll('_',' ');option($('flag'),key,name);
+ bar('signals',name,n,s.n,n+' / '+(D.baseline?m:s.n),()=>drill(name,r=>r.flags.includes(key)||r.baseline_flags?.includes(key)),D.baseline?m:null)
+ }
+ if(!signalNames.size)$('signals').textContent='No signals detected.';
+ $('legend').textContent=D.baseline?'Green = candidate · brown = baseline. Select a group.':'Scores out of 100. Counts in parentheses.';
+ breakdown();
+ const bin=r=>Math.min(9,Math.floor(r.score/10)),counts=Array(10).fill(0);
+ rows.forEach(r=>counts[bin(r)]++);$('dist').replaceChildren();
+ counts.forEach((n,i)=>{const b=el('button'),v=el('i');v.style.height=n*65/Math.max(...counts)+'%';
+ b.title=i*10+'–'+(i+1)*10+' · '+n+' rows';b.disabled=!n;b.append(el('span',n),v,el('span',String(i*10)+'+'));b.onclick=()=>drill(b.title,r=>bin(r)===i);$('dist').append(b)});
+ $('outcomes').textContent=D.baseline?['higher','tie','lower'].map(k=>(s.outcomes[k]||0)+' '+k).join(' · '):'Each band spans 10 points. The last includes 100.';
+ $('edits').replaceChildren();$('editstats').textContent=fmt(s.word_edits_per_100)+' edits per 100 reference words · reference → output';
+ for(const [op,x,y,n] of s.frequent_edits){
+ const label=(x||'∅')+' → '+(y||'∅');bar('edits',label,n,s.frequent_edits[0][3],n,()=>drill(label,r=>r.edits.some(t=>t[0]===op&&t[1]===x&&t[2]===y)))}
+ $('metadata').textContent=JSON.stringify({analysis:D.analysis_id,sacrebleu:D.sacrebleu,candidate:D.system,baseline:D.baseline,metrics:s.prediction,intervals:ci,edits:s.edit_counts},null,2);
+ clear();filter()
+}
+function clear(){
+ rule=null;for(const k of ['search','state','flag'])$(k).value='';$('order').value='low';message('')
+}
+function filter(){
+ const q=$('search').value.trim().toLowerCase(),f=$('flag').value,st=$('state').value;
+ view=rows.filter(r=>(!rule||rule.condition(r))&&(!f||r.flags.includes(f))&&
+ (!q||[r.id,r.source,r.target,r.prediction,r.document_id,r.baseline].some(v=>v?.toLowerCase().includes(q)))&&
+ (!st||(st==='Pending'?!marked.has(r.id):st==='Reviewed'?marked.has(r.id):marked.get(r.id)?.issues.length)));
+ const sort=$('order').value;
+ if(sort!=='original')view.sort((a,b)=>({low:a.score-b.score,high:b.score-a.score,loss:a.delta-b.delta,gain:b.delta-a.delta})[sort]);
+ pos=0;show()
+}
+function segment(title,value){
+ const block=el('div','','segment');block.append(el('div',title,'label'),el('p',value||'∅'));$('text').append(block);return block.lastChild
+}
+function lock(){
+ dirty=true;message('Unsaved draft. Save or discard before changing rows.');
+ for(const id of ['route','search','flag','state','order','reset','prev','next','upload'])$(id).disabled=true
+}
+function addIssue(i={}){
+ const div=el('div','','issue'),cat=el('select'),severity=el('select'),side=el('select'),span=el('input'),remove=el('button','Remove');
+ for(const [field,key,values] of [[cat,'category',D.labels],[severity,'severity',D.levels],[side,'side',['prediction','target','source']]]){
+ field.setAttribute('aria-label',key);values.forEach(v=>option(field,v,v==='target'?'reference':v));field.value=i[key]||values[0]
+ }
+ span.placeholder='Exact span (optional)';span.value=i.span||'';remove.onclick=()=>{div.remove();lock()};
+ div.append(cat,severity,side,span,remove);$('issues').append(div)
+}
+function human(){
+ const items=rows.map(r=>marked.get(r.id)).filter(Boolean);
+ $('human').hidden=!items.length;
+ if(!items.length)return;
+ const mean=key=>fmt(items.reduce((s,r)=>s+r[key],0)/items.length);
+ $('humanstats').textContent=items.length+' reviewed · mean adequacy '+mean('adequacy')+' · mean fluency '+mean('fluency')+' · '+items.filter(i=>!i.issues.length).length+' without issues. Counts are rows per label.';
+ $('categories').replaceChildren();
+ for(const k of [...D.levels,...D.labels]){
+ const has=item=>item?.issues.some(i=>i.category===k||i.severity===k);
+ const n=items.filter(has).length;
+ if(n)bar('categories',k,n,items.length,n,()=>drill(k,r=>has(marked.get(r.id))))
+ }
+}
+function show(){
+ human();
+ dirty=false;
+ for(const id of ['route','search','flag','state','order','reset','upload'])$(id).disabled=false;
+ $('progress').textContent=marked.size+' / '+D.rows.length+' saved across routes';
+ $('position').textContent=(rule?rule.name+' · ':'')+(view.length?(pos+1)+' of '+view.length:'No matches. Reset filters.');
+ $('prev').disabled=pos<=0;$('next').disabled=pos>=view.length-1;
+ $('panel').hidden=!view.length;if(!view.length)return;
+ const r=view[pos],saved=marked.get(r.id);
+ $('record').replaceChildren(el('div',r.id+' · '+(saved?'Reviewed':'Pending')),el('div',r.document_id||'No document ID','muted'));
+ for(const f of r.flags)$('record').append(el('span',f.replaceAll('_',' '),'tag'));
+ $('text').replaceChildren();segment('Source',r.source);segment('Reference',r.target);
+ segment('Candidate · chrF++ '+fmt(r.score),r.prediction);
+ if(D.baseline)segment('Baseline · chrF++ '+fmt(r.base_score)+' · Δ '+delta(r.delta),r.baseline);
+ if(D.baseline)for(const f of r.baseline_flags)$('text').append(el('span','Baseline · '+f.replaceAll('_',' '),'tag'));
+ const diff=segment('Word edits · removed / added','');diff.replaceChildren();
+ for(const [op,x,y] of r.edits){
+ if(op==='same')diff.append(x+' ');else{if(x)diff.append(el('del',x),' ');if(y)diff.append(el('ins',y),' ')}
+ }
+ for(const k of ['adequacy','fluency','notes','correction'])$(k).value=saved?.[k]||'';
+ $('issues').replaceChildren();saved?.issues.forEach(addIssue)
+}
+$('add').onclick=()=>{addIssue();lock()};
+$('panel').oninput=lock;
+$('undo').onclick=()=>{show();message('Draft discarded.')};
+$('save').onclick=()=>{
+ const r=view[pos],a=+$('adequacy').value,f=+$('fluency').value;
+ if(!a||!f)return message('Rate both adequacy and fluency from 1 to 5.');
+ const issues=[...$('issues').children].map(div=>{
+ const [c,s,t,x]=div.children;return {category:c.value,severity:s.value,side:t.value,span:x.value}});
+ if(issues.some(i=>!r[i.side].includes(i.span)))return message('Copy the exact span from the selected side or leave it blank.');
+ marked.set(r.id,{id:r.id,issues,adequacy:a,fluency:f,correction:$('correction').value,notes:$('notes').value});
+ unexported=true;
+ if($('state').value)filter();else{pos=Math.min(view.length-1,pos+1);show()}
+ message('Saved in this session. Export judgments before closing.')
+};
+$('download').onclick=()=>{
+ if(!allow())return;
+ const reviewer=$('reviewer').value.trim();if(!reviewer||!marked.size)return message('Enter a reviewer code and save at least one judgment.');
+ const data={format:'bhaashik.review/1',analysis_id:D.analysis_id,reviewer,items:[...marked.values()]};
+ const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+ a.download='review-'+D.analysis_id.slice(0,8)+'-'+reviewer.replace(/[^\w-]/g,'_')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+ unexported=false;message('Download requested. Confirm the file is saved before closing.')
+};
+$('upload').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return;
+ if(unexported||dirty)return message('Save and export current work before resuming a file.');
+ try{
+ const obj=JSON.parse(await file.text()),incoming=new Map();
+ if(obj.analysis_id!==D.analysis_id||obj.format!=='bhaashik.review/1'||!obj.reviewer.trim()||!Array.isArray(obj.items))throw Error();
+ for(const i of obj.items){
+ const r=all.get(i.id);
+ if(!r||incoming.has(i.id)||![i.adequacy,i.fluency].every(x=>Number.isInteger(x)&&x>0&&x<=5)||typeof i.notes!=='string'||typeof i.correction!=='string'||!Array.isArray(i.issues)||i.issues.some(j=>!D.labels.includes(j.category)||!D.levels.includes(j.severity)||!['prediction','target','source'].includes(j.side)||typeof j.span!=='string'||!r[j.side].includes(j.span)))throw Error();
+ incoming.set(i.id,i)}
+ if(unexported||dirty)throw Error();
+ marked=incoming;$('reviewer').value=obj.reviewer;filter();message('Resumed '+marked.size+' judgments.')
+ }catch{message('Invalid review or different analysis. Check the file and analysis ID.')}
+};
+window.onbeforeunload=e=>{if(dirty||unexported){e.preventDefault();e.returnValue=''}};
+for(const id of ['adequacy','fluency']){option($(id),'','–');for(let n=1;n<=5;n++)option($(id),n)}
+for(const k of Object.keys(D.routes))option($('route'),k);
+if(D.baseline){option($('order'),'loss','Largest losses');option($('order'),'gain','Largest gains')}
+$('route').onchange=render;$('slice').onchange=breakdown;
+for(const id of ['flag','state','order'])$(id).onchange=filter;
+$('search').oninput=filter;$('reset').onclick=()=>{clear();filter()};
+$('prev').onclick=()=>{pos--;show()};$('next').onclick=()=>{pos++;show()};
+render()
+</script></body></html>

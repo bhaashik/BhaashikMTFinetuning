@@ -13,6 +13,12 @@ For the current development experiment, read the [R1 protocol](phase56-r1.md)
 and [GPU host instructions](phase56-colab-kaggle.md). The menu can show
 examples and verify the R1 bundle before model dependencies are installed.
 
+For [translation scoring and offline error review](analysis.md), run
+`python scripts/ui/launch.py dashboard --guide`. Set a fresh output path
+outside the repository. Open index.html locally and keep analysis.json
+alongside it for review aggregation. Use compare-runs for paired trial
+folders and review-stats for judgments from the same analysis.
+
 Use separate Python environments for each repository. If an environment
 using NumPy 1.26 reports that PyArrow requires NumPy 2, a tested combination
 on Python 3.12 is NumPy 1.26.4 and PyArrow 18.1.0. Run

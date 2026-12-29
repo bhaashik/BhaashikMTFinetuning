@@ -54,13 +54,17 @@ def show(items):
 
 def menu(actions):
     print("\nBhaashik  /  Research tools\n")
-    print("PyAlign (py)     Prepare data, align files, review and adjudicate")
-    print("EmbedAlign       Trace, repair, train embeddings and audit predictions")
-    print("MT (mt)          Verify R1, train models and evaluate translations")
-    print("Try verify-r1, prepare, review, gpu or nb-mt-phase56-r1.\n")
-    print(
-        "Filter by project (py, embed, mt), workflow (review, gpu, train), or type * for all."
-    )
+    if len(actions) <= 10:
+        show(list(actions.values()))
+        print("Type a task name or * to choose by number.")
+    else:
+        print("PyAlign (py)     Prepare data, align files, review and adjudicate")
+        print("EmbedAlign       Trace, repair, train embeddings and audit predictions")
+        print("MT (mt)          Verify R1, train models and evaluate translations")
+        print("Try prepare, review, verify-r1, gpu, dashboard or compare-runs.\n")
+        print(
+            "Filter by project (py, embed, mt), workflow (review, gpu, train), or type * for all."
+        )
     print("Choose a name directly, or search and enter a number. Q exits.")
     while True:
         query = input("\nFind a workflow > ").strip()
@@ -121,6 +125,7 @@ def menu(actions):
 
 
 def main():
+    actions = task.catalog()
     parser = argparse.ArgumentParser(
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -153,8 +158,13 @@ The current directory is the working directory. Do not put private outputs in Gi
     )
     parser.add_argument("name", nargs="?", help="task name from --list")
     parser.add_argument("args", nargs=argparse.REMAINDER, help="task arguments")
+    if "prepare" not in actions:
+        parser.epilog = """Examples
+  python launch.py --list
+  python launch.py dashboard --guide
+  python launch.py compare-runs --help
+  python launch.py review-stats --native-help"""
     options = parser.parse_args()
-    actions = task.catalog()
     if options.name and (options.export or options.list is not None):
         parser.error("Quote a multiword filter or give a single export path.")
     if options.export:

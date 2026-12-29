@@ -1,5 +1,7 @@
 # Bhaashik · Hindi-belt neural machine translation
 
+[Translation evaluation and offline error review](docs/analysis.md) includes paired scores, visual diagnostics and reviewer agreement.
+
 Start with the [interactive task menu](scripts/ui/README.md) for MT, PyAlign and EmbedAlign. Run `python scripts/ui/launch.py` from this checkout.
 
 ## Project scope
