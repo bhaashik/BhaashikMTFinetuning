@@ -84,3 +84,11 @@ def test_no_cpu_fallback(monkeypatch, notebook):
     )
     with pytest.raises(AssertionError, match="GPU"):
         exec(cells[2], {})  # noqa: S102 - execute repository test fixtures
+
+
+def test_private_workdir_before_trial(tmp_path, monkeypatch, notebook):
+    _, cells = notebook
+    (tmp_path / ".git").write_text("gitdir: example")
+    with pytest.raises(ValueError, match="outside Git"):
+        configure(tmp_path, monkeypatch, "lightning", cells)
+    assert not list(tmp_path.glob("phase56*"))

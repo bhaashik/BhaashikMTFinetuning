@@ -1,5 +1,52 @@
 # Phase 5.6 on Colab, Kaggle, Lightning AI and local GPUs
 
+[Four quickstarts](phase56-quickstart.md) · [Lightning](#lightning-ai-studio) · [Colab](#colab) · [Kaggle](#kaggle) · [Local NVIDIA](#local-nvidia-gpu) · [Analysis](#finish-the-analysis-before-shutdown)
+
+## Check access before uploading
+
+The notebook has no subscription check. A paid Lightning account works if
+its team permits a private Studio with a CUDA GPU and enough budget. A free
+account can run the same notebook **if** its available credits and machine
+permissions cover that GPU. A ChatGPT or Codex subscription does not grant
+Lightning access. Selecting HOST only changes paths and labels. It cannot
+provision a GPU. You can also run the file in another authorized Jupyter
+environment with CUDA, writable private storage and package/model access.
+
+1. On Lightning sign into the intended account, switch to the correct
+   teamspace and inspect members, billing, current credit balance and
+   allowed machines. Check [pricing](https://lightning.ai/pricing) and
+   the quote in the machine selector. Verify the GPU model, hourly rate,
+   whether credits apply, whether overages are billed and any storage cost.
+   If the selector requests payment or an upgrade, stop unless authorized.
+   A CPU Studio alone cannot execute inference.
+2. Create an empty private Studio and set idle shutdown. On other hosts use
+   an empty restricted notebook and check GPU quota and session limits.
+   Start compute only when ready. Check the following in a scratch cell
+   **in the same kernel** before uploading corpus files and after changing
+   machines. For local setup install PyTorch first as described below.
+
+   ```python
+   import os, shutil, sys, torch
+   print(sys.executable, os.getcwd())
+   print("Free GiB here", shutil.disk_usage(".").free // 2**30)
+   print("CUDA build", torch.version.cuda)
+   if not torch.cuda.is_available():
+       raise RuntimeError("Select an NVIDIA GPU and a CUDA PyTorch kernel, then reconnect")
+   print(torch.cuda.get_device_name(0))
+   ```
+
+3. Confirm a GPU name and sufficient space for both snapshots, caches
+   and outputs. Check the actual work and cache disks if different.
+   A CPU-only result means the GPU workflow cannot run in that kernel.
+   Switch machines or kernels and repeat. If GPU quota is exhausted,
+   stop the machine and try an authorized alternative. Do not disable
+   checks. A CPU can still run the [offline toolkit](analysis.md) on
+   existing predictions.
+4. Confirm that the work directory, notebook history, cached weights and
+   outputs are private. Some Studios open inside Git. Choose a separate
+   writable folder outside every checkout. Disable public links and
+   automatic publishing. Use only the private development bundle below.
+
 ## Select the matching cohort
 
 Use **R1** for new trials. This is a reconstructed, pending development
@@ -80,7 +127,7 @@ results separately. This is development inference with four beams and a
    cell 5. Only if you approve running it, set `APPROVE_INDIC_CODE = True`
    in **cell 7** and execute it. Check all three counts again.
 10. Run **cell 8**. Save `phase56-r1-colab-trial-01-complete.zip` and its
-    printed SHA-256 before releasing the GPU. If the download does not
+    printed SHA-256 and continue to steps 9–10 before releasing the GPU. If the download does not
     start, download the ZIP from the Files sidebar under `/content`.
 
 ## Kaggle
@@ -105,7 +152,7 @@ results separately. This is development inference with four beams and a
    for each language.
 9. Run **cell 8** and download `phase56-r1-kaggle-trial-01-complete.zip`
    via the displayed link or from `/kaggle/working`. Save its printed
-   SHA-256 before stopping the session. Keep the outputs private.
+   SHA-256 and continue to steps 9–10 before stopping the session. Keep the outputs private.
 
 ## Lightning AI Studio
 
@@ -124,7 +171,7 @@ results separately. This is development inference with four beams and a
    to override it. Set `WORK_DIR` to the private folder above if the
    kernel starts elsewhere. With an empty `DATA_PATH`, the notebook
    expects `bmm-dev-r1.zip` directly inside that folder.
-5. Paste the two reference hashes into `NLLB_REV` and `INDIC_REV`.
+5. For the first reference leave both hashes empty. Otherwise paste the two reference hashes into `NLLB_REV` and `INDIC_REV`.
    Match the reference batch size and trial ID. Run **cell 2** and check
    for `lightning`, a GPU name and the intended private path. Correct the
    settings and rerun cell 2 before continuing if necessary.
@@ -136,8 +183,8 @@ results separately. This is development inference with four beams and a
    and running **cell 7**. Check both models completed all three routes.
 8. Run **cell 8**. In the Studio file browser download
    `phase56-r1-lightning-trial-01-complete.zip` from the printed directory
-   and save the printed digest. Stop the GPU machine after confirming
-   the transfer. Closing the notebook alone may leave the machine running.
+   and save the printed digest. Complete steps 9–10 and verify both downloads before stopping
+   the GPU machine. Closing the notebook alone may leave the machine running.
 
 ## Local NVIDIA GPU
 
@@ -176,20 +223,70 @@ results separately. This is development inference with four beams and a
    another disk, set `DATA_PATH` to the absolute ZIP path or the extracted
    directory containing `manifest.json`. Empty paths use the current
    kernel directory for work and the ZIP in that work directory.
-5. Paste both reference revisions and match the batch size and trial ID.
+5. For a repeat paste both reference revisions and match the batch size and trial ID.
    Run **cell 2**. Verify the local GPU name and output path. Run **cells
    3 and 4** and verify the row counts in the table. Run **cell 5**,
    enter the read token and confirm both revisions.
 6. Run **cell 6**. Review the IndicTrans2 implementation at the printed
    revision. If approved, set the cell 7 switch to true and run **cell 7**.
    Verify three routes per model. Run **cell 8** and save the printed hash.
-7. In the private work directory verify the archive, then shut down
+7. In the private work directory verify the archive, complete steps 9–10, then shut down
    Jupyter and deactivate the environment.
 
    ```bash
    sha256sum phase56-r1-local-trial-01-complete.zip
    python -m zipfile -t phase56-r1-local-trial-01-complete.zip
    ```
+
+## Finish the analysis before shutdown
+
+Run the numbered steps in the notebook. Step 7 includes a separate text
+instruction and code cell. Avoid Run All because restarts and explicit
+approval are required.
+
+1. Save the step 8 ZIP first. A partial backup is useful if GPU time is
+   short. If both systems are complete, continue with the same session,
+   input bundle, pinned model caches and trial directory.
+2. Run step 9 once to stage the embedded toolkit. Check for **Offline review
+   ready**. The notebook verifies the manifest again. No additional
+   repository download or GitHub login is required.
+3. Run step 10 with `MODE = 'paired'` for IndicTrans2 minus NLLB or set
+   `'nllb'` or `'indictrans2'` for a single completed model. IndicTrans2
+   still requires step 7 approval. Snapshot hashing and 1,000 document
+   bootstrap draws per route with seed 42 take time. The analysis runs on
+   CPU while the host may still charge for the allocated GPU.
+4. Inspect BLEU, chrF++, TER and flag counts. Higher BLEU and chrF++ and
+   lower TER generally indicate closer agreement with references. Review
+   actual errors manually. Seven Maithili and four Magahi documents give
+   limited precision. Keep proxy results distinct from native ones.
+5. Save the second ZIP and printed SHA-256. The filename includes mode
+   and a fresh suffix. Colab starts a download. On Lightning refresh the
+   Studio file browser at WORK_DIR and download the printed file. On
+   Kaggle use the Files pane under /kaggle/working. Locally use WORK_DIR.
+   For each ZIP, run `sha256sum FILE.zip` and `python -m zipfile -t FILE.zip`
+   on the received copy, substituting its actual name. Confirm the digest
+   matches. On Windows use `Get-FileHash FILE.zip -Algorithm SHA256`.
+6. Extract the review ZIP into a private folder. Expect analysis.json,
+   index.html, revisions.json and, in paired mode, paired.json. The first
+   ZIP remains necessary for reproducing predictions and comparing hosts.
+   Open index.html in a trusted browser. Filter by route, inspect edits,
+   enter ratings and export reviewer JSON often. Keep clean independent
+   dashboard copies for reviewers. Treat every generated report as corpus data.
+7. For optional step 11 in the same session, put exports in a private
+   folder and enter absolute paths in REVIEW_FILES. Run the cell and save
+   agreement.json. Use two independent reviewers for agreement. For delayed
+   reviews stop paid compute and use the [offline review commands](analysis.md#record-and-compare-human-judgments)
+   with that exact analysis.json. No GPU is needed for ratings.
+8. After verifying downloads, stop the Lightning machine and confirm GPU
+   billing has stopped, disconnect the Colab runtime, stop the Kaggle
+   session or shut down local Jupyter as appropriate. Follow your retention
+   policy for private data, cached models and notebook history.
+
+If the session expires after step 8, extract the trial ZIP privately and
+follow [run-folder analysis](analysis.md#phase-56-runs). Keep the original
+revision record. If a checkpoint, checksum or route fails validation,
+restore the matching bundle and snapshots or start a new trial. Never edit
+a hash to make a mismatched run pass.
 
 ## Return results for comparison
 
@@ -200,9 +297,7 @@ results separately. This is development inference with four beams and a
 2. Attach the original ZIPs and their printed digests to the private
    experiment conversation. Send each archive as it finishes.
    Never include credentials or model weights. Keep archives outside Git.
-3. Request paired BLEU and chrF++ by language, document bootstrap intervals,
-   error analysis and cross-host prediction checks. The standalone notebook
-   leaves the bootstrap to the evaluator. For local analysis extract each
+3. Compare hosts separately. For local analysis extract each
    archive into its own folder and follow the [paired evaluation protocol](bmm-experiments.md).
 
 ## Recovery

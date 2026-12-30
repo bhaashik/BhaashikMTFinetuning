@@ -1,5 +1,7 @@
 # Bhaashik · Hindi-belt neural machine translation
 
+[Phase 5.6 GPU quickstarts](docs/phase56-quickstart.md) · [Full setup and review instructions](docs/phase56-colab-kaggle.md)
+
 [Translation evaluation and offline error review](docs/analysis.md) includes paired scores, visual diagnostics and reviewer agreement.
 
 Start with the [interactive task menu](scripts/ui/README.md) for MT, PyAlign and EmbedAlign. Run `python scripts/ui/launch.py` from this checkout.

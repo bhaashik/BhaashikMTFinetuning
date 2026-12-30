@@ -1,13 +1,17 @@
 import pytest
+
 from bhaashik import gpu_experiments as gpu
 from bhaashik.baselines import SOURCES
-from bhaashik.model_comparisons import _write_predictions
 from bhaashik.data import file_hash, read_jsonl, write_json
+from bhaashik.model_comparisons import _write_predictions
 from bhaashik.paired_gpu import compare
 
 
 @pytest.fixture
-def trial(tmp_path, monkeypatch):
+def trial(tmp_path, monkeypatch, request):
+    profile = getattr(request.node, "callspec", None)
+    host = profile.params.get("host", "local") if profile else "local"
+    monkeypatch.setattr(gpu, "profile", lambda: host)
     root = tmp_path / "inputs"
     hashes = {}
     for src in SOURCES:
@@ -16,14 +20,14 @@ def trial(tmp_path, monkeypatch):
         path.parent.mkdir(parents=True)
         _write_predictions(
             [
-                dict(
-                    id=str(i),
-                    document_id=str(i // 2),
-                    source="one two three four",
-                    target="five six seven eight",
-                    source_lang=src,
-                    target_lang="hin_Deva",
-                )
+                {
+                    "id": f"{src}-{i}",
+                    "document_id": str(i // 2),
+                    "source": "one two three four",
+                    "target": "five six seven eight",
+                    "source_lang": src,
+                    "target_lang": "hin_Deva",
+                }
                 for i in range(4)
             ],
             [""] * 4,
@@ -32,7 +36,7 @@ def trial(tmp_path, monkeypatch):
         hashes[name] = file_hash(path)
     write_json(
         root / "manifest.json",
-        dict(format="bhaashik.review-batches/1", sha256=hashes, plan_sha256="a"),
+        {"format": "bhaashik.review-batches/1", "sha256": hashes, "plan_sha256": "a"},
     )
     model = tmp_path / "model"
     model.mkdir()
@@ -43,7 +47,9 @@ def trial(tmp_path, monkeypatch):
         rows = read_jsonl(path)
         _write_predictions(rows, [r[field] for r in rows], out)
 
-    monkeypatch.setattr(gpu, "runtime", lambda *a: dict(device="fixture", cuda="test"))
+    monkeypatch.setattr(
+        gpu, "runtime", lambda *a: {"device": "fixture", "cuda": "test"}
+    )
     monkeypatch.setattr(
         gpu.baselines,
         "translate",
@@ -55,8 +61,10 @@ def trial(tmp_path, monkeypatch):
         lambda path, out, s, t, **kw: predict(path, out, "target"),
     )
     left, right = tmp_path / "left", tmp_path / "right"
-    gpu.experiment(root, left, nllb=model)
-    gpu.experiment(root, right, indic=model, proxy="mai_Deva", allow_code=True)
+    gpu.experiment(root, left, limit=128, nllb=model)
+    gpu.experiment(
+        root, right, limit=128, indic=model, proxy="mai_Deva", allow_code=True
+    )
     return left, right, tmp_path / "out.json"
 
 
@@ -107,3 +115,78 @@ def test_reject(trial, change):
     with pytest.raises(ValueError):
         compare(*trial, samples=2)
     assert not out.exists()
+
+
+@pytest.mark.parametrize("suffix", ["", "-R1"])
+@pytest.mark.parametrize("host", ["local", "lightning", "colab", "kaggle"])
+def test_notebook_review(trial, tmp_path, monkeypatch, suffix, host):
+    import hashlib
+    import json
+    import subprocess
+    import sys
+    import zipfile
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    root = Path(__file__).parents[1]
+    path = root / "notebooks" / f"Phase56{suffix}.ipynb"
+    cells = ["".join(c["source"]) for c in json.loads(path.read_bytes())["cells"]]
+    monkeypatch.chdir(tmp_path)
+    left, right, _ = trial
+    data = tmp_path / "inputs"
+    cuda = SimpleNamespace(is_available=lambda: True, get_device_name=lambda: "fixture")
+    monkeypatch.setitem(sys.modules, "torch", SimpleNamespace(cuda=cuda))
+    ns = {}
+    downloads = []
+    if host == "colab":
+        monkeypatch.setitem(
+            sys.modules,
+            "google.colab",
+            SimpleNamespace(files=SimpleNamespace(download=downloads.append)),
+        )
+    config = (
+        cells[2]
+        .replace("HOST = 'auto'", f"HOST = {host!r}")
+        .replace("WORK_DIR = ''", f"WORK_DIR = {str(tmp_path)!r}")
+    )
+    exec(config, ns)  # noqa: S102 - run repository notebook cells
+    exec(cells[3], ns)  # noqa: S102 - run repository notebook cells
+    out = ns["out"]
+    left.rename(out / "nllb")
+    right.rename(out / "indictrans2")
+    gpu.experiment(data, out / "copy", limit=128)
+    manifest = data / "manifest.json"
+    expected = json.loads(manifest.read_bytes())["sha256"]
+    expected["manifest.json"] = file_hash(manifest)
+    models = dict.fromkeys(["nllb", "indictrans2"], str(tmp_path / "model"))
+    pinned = {"revisions": dict.fromkeys(models, "model")}
+    write_json(out / "revisions.json", pinned)
+    ns.update(
+        data=data,
+        models=models,
+        pinned_trial=pinned,
+        expected=expected,
+        sha=lambda b: hashlib.sha256(b).hexdigest(),
+    )
+    exec(cells[11], ns)  # noqa: S102 - run repository notebook cells
+    for name in ["analysis.py", "analysis.html"]:
+        assert (ns["pkg"] / name).read_bytes() == (
+            root / "src/bhaashik" / name
+        ).read_bytes()
+    with pytest.raises(RuntimeError, match="step 7"):
+        exec(cells[12], ns)  # noqa: S102 - run repository notebook cells
+    ns["APPROVE_INDIC_CODE"] = True
+    exec(cells[12], ns)  # noqa: S102 - run repository notebook cells
+    assert downloads == ([str(ns["review_zip"])] if host == "colab" else [])
+    with zipfile.ZipFile(ns["review_zip"]) as z:
+        assert set(z.namelist()) == {
+            "analysis.json",
+            "index.html",
+            "paired.json",
+            "revisions.json",
+        }
+        assert len(json.loads(z.read("paired.json"))["routes"]) == 3
+    exec(cells[14], ns)  # noqa: S102 - run repository notebook cells
+    (tmp_path / "model/weights.bin").write_bytes(b"wrong")
+    with pytest.raises(subprocess.CalledProcessError):
+        ns["analyze_trial"]("nllb")

@@ -1,5 +1,7 @@
 # Quickstart: from checkout to research artifacts
 
+[Phase 5.6 GPU quickstarts](phase56-quickstart.md) · [Full setup and review instructions](phase56-colab-kaggle.md)
+
 > **Project scope** — [BhaashikMTFinetuning](https://github.com/bhaashik/BhaashikMTFinetuning/tree/refactor/parallel-data#project-scope) takes parallel sentences through data checks, model adaptation and evaluation.
 > Start with the [data guide](data.md) if you have reviewed translations to import.
 

@@ -1,5 +1,7 @@
 # BMM translation research at Phase 5.6
 
+[Phase 5.6 GPU quickstarts](docs/phase56-quickstart.md) · [Full setup and review instructions](docs/phase56-colab-kaggle.md)
+
 The standalone GPU workflow is ready for a baseline run. Pretrained results
 are still pending. Keep the three refactor branches separate from main.
 
@@ -8,6 +10,25 @@ are still pending. Keep the three refactor branches separate from main.
 | BhaashikPyAlign | refactor/reconcile-pyalign | f13ae8d | Review, adjudication, batching, private development export |
 | BhaashikEmbedAlign | refactor/corpus-alignment | d3ed4e6 | Document tracing, direction evidence and cross-host checks |
 | BhaashikMTFinetuning | refactor/parallel-data | 40aae57 | Split protection, inference, paired evaluation |
+
+## Notebook integration handoff
+
+Both standalone notebooks embed the analysis code and dashboard from
+1fd1e15 alongside the existing inference runner. Keep the matching
+cohort, original input and model snapshots available. Step 2 rejects Git
+work directories before creating trial folders. Step 8 retains the original
+archive format. Run 9 and 10 before stopping compute to create the separate
+private review ZIP. Step 11 accepts reviewer JSON for that dashboard.
+Use a private Lightning Studio only after checking team access, CUDA,
+credits, hourly cost and shutdown. No particular account tier is assumed.
+
+The eight host/cohort simulations use synthetic translations, mocked CUDA
+and simulated Colab downloads. Separate CPU checks used the verified R1
+bundle and source-copy control on all four simulated profiles. A Chromium
+test loaded the generated Lightning-profile dashboard in memory, exported
+and resumed two synthetic reviewers, and ran step 11. Live provider
+entitlements, pretrained inference, GPU memory and human judgments still
+need verification. Keep model results separate from fixture metrics.
 
 ## Current state and next action
 
@@ -77,14 +98,14 @@ Keep corpora, manifests containing examples, review projects, predictions
 and runtime archives in private storage outside Git. Archive checksums
 and model revisions with each trial.
 
-## Verification at the R1 handoff
+## Verification after the four-host notebook integration
 
 | Suite | Passed | Skipped |
 |---|---:|---:|
 | PyAlign Python, including file exchange | 126 | 0 |
 | PyAlign JavaScript | 21 | 0 |
 | EmbedAlign Python | 454 | 24 |
-| MT Python, including both standalone notebooks | 180 | 0 |
+| MT Python, including both standalone notebooks | 197 | 0 |
 
 The 24 skips are host-specific notebook checks. The MT run emitted 33
 deprecation warnings from datasets and Transformers. CPU verification used
@@ -114,7 +135,7 @@ judgments. Report findings by language and processing route. Automatic
 signals are provisional. The R1 source-copy dashboard exercises the tooling
 without supplying any pretrained or human quality estimates.
 
-### Offline evaluation verification
+### Earlier offline evaluation verification
 
 The MT suite passed 186 tests with 33 warnings, including upstream deprecations. The portable package isolation regression passed separately after collection. PyAlign passed 126 Python and 21 JavaScript tests. EmbedAlign passed 454 tests and skipped 24 conditional notebook checks.
 

@@ -62,3 +62,17 @@ expected hash to force acceptance. Use a separate version for changes.
 5. Hash the input records and queue files, export through PyAlign and
    require the frozen ZIP digest. Exact matching cannot exclude paraphrases
    or recover historical exposure.
+
+## Review actual translations in Colab
+
+Use steps 9–11 of Phase56-R1.ipynb after saving the original trial ZIP.
+Step 10 reads the current trial directly. It rechecks checkpoint files,
+prediction hashes, development inputs and settings. Keep the snapshots
+available. For NLLB alone skip step 7 and set MODE to 'nllb'. The default
+paired mode requires the approved IndicTrans2 run. Keep both ZIPs private.
+
+Extract the second ZIP and open index.html offline. Follow the
+[review guide](analysis.md) for filters, annotations and agreement.
+Use the matching analysis.json with step 11. Dashboard flags need human
+verification. Report pending references, proxy routes and small document
+counts alongside scores. Do not pool R1 with historical runs.
