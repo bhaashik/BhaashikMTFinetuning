@@ -1,5 +1,7 @@
 # Quickstart: from checkout to research artifacts
 
+[CPU setup](phase56-quickstart.md#cpu-installation) · [GPU setup](phase56-quickstart.md#gpu-installation) · [Lightning on a modest GPU](lightning-setup.md)
+
 [Phase 5.6 GPU quickstarts](phase56-quickstart.md) · [Full setup and review instructions](phase56-colab-kaggle.md)
 
 > **Project scope** — [BhaashikMTFinetuning](https://github.com/bhaashik/BhaashikMTFinetuning/tree/refactor/parallel-data#project-scope) takes parallel sentences through data checks, model adaptation and evaluation.
@@ -28,7 +30,7 @@ on Python 3.12 is NumPy 1.26.4 and PyArrow 18.1.0. Run
 
 ## 1. Install and verify mechanics
 
-Clone the repository, activate your platform's Python environment, and install its CUDA-enabled PyTorch as described in the platform guide. Then:
+Clone the repository, activate a separate Python environment and choose the [PyTorch build](https://pytorch.org/get-started/locally/) for your hardware. CPU PyTorch supports the tiny tests. The Phase 5.6 inference notebook requires CUDA. Then:
 
 ```bash
 python -m pip install -e '.[train,repairs,dev]'

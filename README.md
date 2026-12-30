@@ -1,5 +1,7 @@
 # Bhaashik · Hindi-belt neural machine translation
 
+New to translation evaluation? Try [a tiny translator](notebooks/Toy01-Translation.ipynb) and [error review with a dashboard](notebooks/Toy02-ErrorReview.ipynb). Both run independently on CPU using invented examples. The second installs missing dependencies when necessary.
+
 [Phase 5.6 GPU quickstarts](docs/phase56-quickstart.md) · [Full setup and review instructions](docs/phase56-colab-kaggle.md)
 
 [Translation evaluation and offline error review](docs/analysis.md) includes paired scores, visual diagnostics and reviewer agreement.

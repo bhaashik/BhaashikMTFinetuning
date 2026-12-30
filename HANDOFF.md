@@ -11,6 +11,20 @@ are still pending. Keep the three refactor branches separate from main.
 | BhaashikEmbedAlign | refactor/corpus-alignment | d3ed4e6 | Document tracing, direction evidence and cross-host checks |
 | BhaashikMTFinetuning | refactor/parallel-data | 40aae57 | Split protection, inference, paired evaluation |
 
+## CPU practice and Studio setup
+
+Start with [Toy01](notebooks/Toy01-Translation.ipynb) and
+[Toy02](notebooks/Toy02-ErrorReview.ipynb). The examples use four invented
+English to Hindi pairs and need no credentials. Run
+`python -m pytest -q tests/test_toy_notebooks.py` to check the embedded
+toolkit, missing translations, numeric error and reviewer disagreement.
+Keep executed notebooks, model outputs and filled dashboards outside Git.
+See the [CPU and GPU setup](docs/phase56-quickstart.md) and
+[Lightning guide](docs/lightning-setup.md). Machine eligibility and rates
+depend on the account. The T4 suggestion awaits hardware validation.
+A CPU review after step 8 cannot replace the pinned snapshot checks in
+the original session.
+
 ## Notebook integration handoff
 
 Both standalone notebooks embed the analysis code and dashboard from
@@ -98,14 +112,14 @@ Keep corpora, manifests containing examples, review projects, predictions
 and runtime archives in private storage outside Git. Archive checksums
 and model revisions with each trial.
 
-## Verification after the four-host notebook integration
+## Verification including the CPU lessons
 
 | Suite | Passed | Skipped |
 |---|---:|---:|
 | PyAlign Python, including file exchange | 126 | 0 |
 | PyAlign JavaScript | 21 | 0 |
 | EmbedAlign Python | 454 | 24 |
-| MT Python, including both standalone notebooks | 197 | 0 |
+| MT Python, including both standalone notebooks and CPU lessons | 199 | 0 |
 
 The 24 skips are host-specific notebook checks. The MT run emitted 33
 deprecation warnings from datasets and Transformers. CPU verification used
