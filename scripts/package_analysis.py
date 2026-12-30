@@ -7,20 +7,41 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 UI = ROOT / "scripts/ui"
-MODULES = ("__init__.py", "data.py", "evaluation.py", "analysis.py", "analysis.html")
+MODULES = (
+    "__init__.py",
+    "data.py",
+    "evaluation.py",
+    "analysis.py",
+    "analysis.html",
+    "publication.py",
+)
 
 
 def build(path):
     actions = [
         s
         for s in (UI / "actions.txt").read_text(encoding="utf8").splitlines()
-        if "|bhaashik.analysis " in s
+        if "|bhaashik.analysis " in s or "|bhaashik.publication|" in s
     ]
     with ZipFile(path, "x", ZIP_DEFLATED) as package:
         package.writestr("actions.txt", "\n".join(actions) + "\n")
-        package.writestr("requirements.txt", "sacrebleu==2.4.3\nnumpy>=1.26,<3\n")
+        package.writestr(
+            "requirements.txt", "sacrebleu==2.4.3\nnumpy>=1.26,<3\nmatplotlib>=3.7,<4\n"
+        )
         package.write(ROOT / "LICENSE", "LICENSE")
         package.write(ROOT / "docs/analysis.md", "README.md")
+        writing = (ROOT / "docs/publication.md").read_text(encoding="utf8")
+        package.writestr(
+            "publication.md", writing.replace("](analysis.md#", "](README.md#")
+        )
+        help_text = (ROOT / "docs/troubleshooting.md").read_text(encoding="utf8")
+        for guide in ("phase56-quickstart.md", "lightning-setup.md", "phase56-r1.md"):
+            help_text = help_text.replace(
+                "](" + guide,
+                "](https://github.com/bhaashik/BhaashikMTFinetuning/blob/refactor/parallel-data/docs/"
+                + guide,
+            )
+        package.writestr("troubleshooting.md", help_text)
         for name in ("launch.py", "task.py"):
             package.write(UI / name, name)
         for name in MODULES:
@@ -30,6 +51,7 @@ def build(path):
             )
         for line in actions:
             key, _, target, example, *_ = line.split("|")
+            module, *args = target.split()
             body = io.BytesIO()
             with ZipFile(body, "w", ZIP_DEFLATED) as app:
                 for name in MODULES:
@@ -39,13 +61,13 @@ def build(path):
                     "__main__.py",
                     f"""import sys
 try:
-    from bhaashik.analysis import main
+    from {module} import main
 except ImportError as exc:
     sys.exit(f"{{exc}}. Install sacrebleu==2.4.3 and numpy>=1.26 in this Python environment.")
 if len(sys.argv)==1:
     print("Example  python {key}.pyz {example}")
     sys.argv.append("--help")
-sys.argv.insert(1,{target.split()[1]!r})
+sys.argv[1:1] = {args!r}
 main()
 """,
                 )

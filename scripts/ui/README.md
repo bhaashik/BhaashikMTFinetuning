@@ -149,7 +149,7 @@ also accepts other cohorts, so verify R1 explicitly before running it.
 
 ## Private recovery
 
-The catalog has 152 actions, including 60 notebook launchers. To regenerate
+The catalog has 153 actions, including 60 notebook launchers. To regenerate
 R1 from the original six files, read the [replay protocol](https://github.com/bhaashik/BhaashikMTFinetuning/blob/refactor/parallel-data/docs/phase56-r1.md)
 and run `python launch.py rebuild-r1 --native-help`. A new directory is
 required. The script regenerates traces, applies benchmark and duplicate
@@ -160,6 +160,11 @@ archive digest. Keep all generated files outside source control.
 
 Run `python launch.py --list dashboard` for guided scoring, comparison and
 visualization. The [evaluation guide](https://github.com/bhaashik/BhaashikMTFinetuning/blob/refactor/parallel-data/docs/analysis.md)
-covers analyze, dashboard, compare-runs, visualize and review-stats. Keep the
+covers analyze, dashboard, compare-runs, visualize, review-stats and publication. Keep the
 HTML, analysis JSON and every reviewer export private. These files contain
 sentences or judgments. Only use predictions from matched cohorts.
+
+Run `python launch.py publication --guide` with a checked analysis.json.
+Install the publication extra in the MT environment. Optional arguments
+include `--agreement agreement.json` and `--toy`. See the
+[writing guide](../../docs/publication.md) and [troubleshooting](../../docs/troubleshooting.md).

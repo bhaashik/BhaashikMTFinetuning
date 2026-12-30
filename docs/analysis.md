@@ -1,7 +1,7 @@
 # Bhaashik translation evaluation and error review
 
 Use Python 3.10–3.13. No model, token, web service or GPU is required.
-The portable ZIP contains the menu and five independent Python archives.
+The portable ZIP contains the menu and six independent Python archives.
 Extract it into a fresh directory. From there, run
 
 ```sh
@@ -9,13 +9,13 @@ python -m pip install -r requirements.txt
 python launch.py
 ```
 
-Choose dashboard, compare-runs, analyze, visualize or review-stats. Use G
+Choose dashboard, compare-runs, analyze, visualize, review-stats or publication. Use G
 for guided fields and P to preview a command. From a full MT checkout,
-install the project with `python -m pip install -e .` and use
+install the project with `python -m pip install -e ".[publication]"` and use
 `python scripts/ui/launch.py` instead. Each portable .pyz can also run
-independently with the two dependencies installed. In the examples below,
+independently with the listed dependencies installed. In the examples below,
 replace `python dashboard.pyz` with `python launch.py dashboard` for the
-menu's direct command form. The other four names work the same way.
+menu's direct command form. The other five names work the same way.
 
 ## Build a portable copy
 
@@ -26,7 +26,7 @@ python scripts/package_analysis.py /private/Bhaashik-Evaluation.zip
 ```
 
 Choose a new ZIP filename in an existing directory. The builder includes
-only the analysis modules, dashboard template, five commands, launcher,
+only the analysis modules, dashboard template, six commands, launcher,
 license, guide and dependency list. It needs no predictions. Keep generated
 analysis JSON, filled dashboards and review exports separate from this ZIP.
 To check installation, extract into a fresh folder and run
@@ -145,6 +145,14 @@ The dashboard displays system identity. Use PyAlign's blind preference
 workflow for a blinded comparison. Contextual meaning, hallucination,
 idiomaticity, social register, dialect and reference validity require
 qualified bilingual reviewers.
+
+## Publication notes
+
+Run `python publication.pyz analysis.json /private/notes` for Markdown
+and LaTeX tables plus two PNG figures. Add `--agreement agreement.json`
+for matched reviewer statistics and `--toy` for invented examples.
+Keep the four generated files together. See the
+[writing guide](publication.md) and [troubleshooting](troubleshooting.md).
 
 ## Troubleshooting
 

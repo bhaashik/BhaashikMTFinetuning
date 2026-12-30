@@ -131,6 +131,7 @@ def verify_r1(path):
 
 
 FIELDS = {
+    "publication": ("Analysis JSON", "New private summary directory"),
     "analyze": ("Predictions JSONL", "New private analysis JSON"),
     "dashboard": ("Predictions JSONL", "New private report folder"),
     "compare-runs": ("Candidate run folder", "New private report folder"),

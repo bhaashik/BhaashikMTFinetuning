@@ -1,5 +1,7 @@
 # BMM translation research at Phase 5.6
 
+[Prepare publication tables and figures](docs/publication.md) · [Troubleshooting](docs/troubleshooting.md)
+
 [Phase 5.6 GPU quickstarts](docs/phase56-quickstart.md) · [Full setup and review instructions](docs/phase56-colab-kaggle.md)
 
 The standalone GPU workflow is ready for a baseline run. Pretrained results
@@ -10,6 +12,23 @@ are still pending. Keep the three refactor branches separate from main.
 | BhaashikPyAlign | refactor/reconcile-pyalign | f13ae8d | Review, adjudication, batching, private development export |
 | BhaashikEmbedAlign | refactor/corpus-alignment | d3ed4e6 | Document tracing, direction evidence and cross-host checks |
 | BhaashikMTFinetuning | refactor/parallel-data | 40aae57 | Split protection, inference, paired evaluation |
+
+## Writing from completed analyses
+
+Install the publication extra or rebuild the portable evaluation ZIP.
+The launcher now has 153 actions. Use
+`python scripts/ui/launch.py publication --guide` with the verified
+step 10 analysis.json and a new private output folder. Add --agreement
+for the matching step 11 statistics or --toy for invented practice.
+Keep both PNGs with summary.md and summary.tex. The generator intentionally
+omits source text, predictions, reviewer names, input filenames and row IDs.
+Record model revisions and experimental details from the original trial.
+Never infer research conclusions from toy scores or source-copy overlap.
+
+The MT suite passed 202 tests with 33 warnings. Portable execution and
+two-pass LaTeX compilation were exercised with invented paired outputs.
+Separate checks covered a simulated three-route experiment and the private
+R1 copy control. No pretrained GPU result has been established.
 
 ## CPU practice and Studio setup
 
@@ -119,7 +138,7 @@ and model revisions with each trial.
 | PyAlign Python, including file exchange | 126 | 0 |
 | PyAlign JavaScript | 21 | 0 |
 | EmbedAlign Python | 454 | 24 |
-| MT Python, including both standalone notebooks and CPU lessons | 199 | 0 |
+| MT Python, including both standalone notebooks, CPU lessons and publication | 202 | 0 |
 
 The 24 skips are host-specific notebook checks. The MT run emitted 33
 deprecation warnings from datasets and Transformers. CPU verification used

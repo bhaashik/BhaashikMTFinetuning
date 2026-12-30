@@ -1,5 +1,7 @@
 # Quickstart: from checkout to research artifacts
 
+[Prepare publication tables and figures](publication.md) · [Troubleshooting](troubleshooting.md)
+
 [CPU setup](phase56-quickstart.md#cpu-installation) · [GPU setup](phase56-quickstart.md#gpu-installation) · [Lightning on a modest GPU](lightning-setup.md)
 
 [Phase 5.6 GPU quickstarts](phase56-quickstart.md) · [Full setup and review instructions](phase56-colab-kaggle.md)

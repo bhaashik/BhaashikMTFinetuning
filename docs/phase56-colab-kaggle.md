@@ -1,5 +1,7 @@
 # Phase 5.6 on Colab, Kaggle, Lightning AI and local GPUs
 
+[Prepare publication tables and figures](publication.md) · [Troubleshooting](troubleshooting.md)
+
 [CPU setup](phase56-quickstart.md#cpu-installation) · [GPU setup](phase56-quickstart.md#gpu-installation) · [Lightning on a modest GPU](lightning-setup.md)
 
 [Four quickstarts](phase56-quickstart.md) · [Lightning](#lightning-ai-studio) · [Colab](#colab) · [Kaggle](#kaggle) · [Local NVIDIA](#local-nvidia-gpu) · [Analysis](#finish-the-analysis-before-shutdown)

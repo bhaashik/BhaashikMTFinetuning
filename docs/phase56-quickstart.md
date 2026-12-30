@@ -1,5 +1,7 @@
 # Phase 5.6 CPU and GPU quickstarts
 
+[Prepare publication tables and figures](publication.md) · [Troubleshooting](troubleshooting.md)
+
 ## Choose a setup
 
 | Task | Machine | Start here |

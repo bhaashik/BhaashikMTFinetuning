@@ -24,9 +24,17 @@ def test_portable_analysis_roundtrip(tmp_path):
 
     bundle = tmp_path / "analysis.zip"
     run(ROOT / "scripts/package_analysis.py", bundle)
-    tools = {"analyze", "dashboard", "compare-runs", "review-stats", "visualize"}
+    tools = {
+        "publication",
+        "analyze",
+        "dashboard",
+        "compare-runs",
+        "review-stats",
+        "visualize",
+    }
     modules = {
         "analysis.py",
+        "publication.py",
         "analysis.html",
         "__init__.py",
         "data.py",
@@ -36,6 +44,8 @@ def test_portable_analysis_roundtrip(tmp_path):
         assert set(archive.namelist()) == {
             "LICENSE",
             "README.md",
+            "publication.md",
+            "troubleshooting.md",
             "actions.txt",
             "requirements.txt",
             "launch.py",
@@ -71,3 +81,6 @@ def test_portable_analysis_roundtrip(tmp_path):
     html = (tmp_path / "report.html").read_text(encoding="utf8")
     assert data["analysis_id"] in html
     assert "__ANALYSIS__" not in html
+    run("publication.pyz", "report.json", "notes", "--toy")
+    assert (tmp_path / "notes/summary.tex").is_file()
+    assert "Synthetic practice" in (tmp_path / "notes/summary.md").read_text()
