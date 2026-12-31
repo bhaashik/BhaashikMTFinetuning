@@ -2,6 +2,11 @@
 
 [Prepare publication tables and figures](docs/publication.md) · [Troubleshooting](docs/troubleshooting.md)
 
+For a worked example, run Toy02 through step 6. For private development
+results, run [Phase 5.6 R1](notebooks/Phase56-R1.ipynb) step 12 after
+step 10 or optional reviewer aggregation in step 11. Keep the four files
+in the publication ZIP together and review disclosure risks before sharing.
+
 New to translation evaluation? Try [a tiny translator](notebooks/Toy01-Translation.ipynb) and [error review with a dashboard](notebooks/Toy02-ErrorReview.ipynb). Both run independently on CPU using invented examples. The second installs missing dependencies when necessary.
 
 [Phase 5.6 GPU quickstarts](docs/phase56-quickstart.md) · [Full setup and review instructions](docs/phase56-colab-kaggle.md)

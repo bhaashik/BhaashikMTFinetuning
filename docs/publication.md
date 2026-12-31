@@ -5,6 +5,31 @@ It does not write a paper, establish data rights or validate model origin.
 Start with a trusted analysis.json from Phase 5.6 step 10, the dashboard
 command or Toy02. Keep the original predictions and revisions separately.
 
+## From a notebook
+
+**Toy02, step 6** runs on CPU. Run the example in order to include the
+two simulated reviewers. To try only automated metrics, run steps 1–3
+and then 6 in a fresh kernel. The report always carries a synthetic label.
+
+**Phase 5.6 and Phase 5.6 R1, step 12** use the verified step 10 result
+from the same trial and session. Run after step 10 for model scores alone,
+or after step 11 for scores and reviewer statistics. Rerunning step 10
+clears the earlier review selection. If you change the mode, revisions
+or trial, repeat the appropriate validation and analysis steps. Preserve
+the original input and both earlier ZIPs. A publication ZIP cannot
+reconstruct the underlying trial.
+
+The notebooks stage the project generator automatically and install
+Matplotlib during setup. Plotting uses CPU. For a completed session,
+use the portable method below with your saved analysis.json. There is
+no need to reallocate a GPU just to format results.
+
+Save the printed SHA-256 and download the new ZIP before disconnecting.
+Phase 5.6 downloads it automatically in Colab. Toy02 uses the step 4
+download switch. On another host use the printed path. Each run writes
+a fresh folder. Extract all four files together. The ZIP excludes raw
+data, model weights, analysis JSON, reviewer exports and plot caches.
+
 ## From the repository
 
 Use Python 3.10–3.13 from the MT checkout. Install the plotting extra once.

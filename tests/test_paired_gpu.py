@@ -169,7 +169,7 @@ def test_notebook_review(trial, tmp_path, monkeypatch, suffix, host):
         sha=lambda b: hashlib.sha256(b).hexdigest(),
     )
     exec(cells[11], ns)  # noqa: S102 - run repository notebook cells
-    for name in ["analysis.py", "analysis.html"]:
+    for name in ["analysis.py", "analysis.html", "publication.py"]:
         assert (ns["pkg"] / name).read_bytes() == (
             root / "src/bhaashik" / name
         ).read_bytes()
@@ -187,6 +187,25 @@ def test_notebook_review(trial, tmp_path, monkeypatch, suffix, host):
         }
         assert len(json.loads(z.read("paired.json"))["routes"]) == 3
     exec(cells[14], ns)  # noqa: S102 - run repository notebook cells
+    exec(cells[16], ns)  # noqa: S102 - exercise embedded publication step
+    if host == "colab":
+        assert downloads[-1] == str(ns["publication_zip"])
+    with zipfile.ZipFile(ns["publication_zip"]) as z:
+        assert set(z.namelist()) == {
+            "summary.md",
+            "summary.tex",
+            "scores.png",
+            "signals.png",
+        }
+        assert b"Proxy" in z.read("summary.md")
+        assert b"No human assessment supplied" in z.read("summary.md")
+        assert b"Synthetic practice" not in z.read("summary.md")
+    analysis = ns["checked_analysis"]
+    original = analysis.read_bytes()
+    analysis.write_bytes(original + b" ")
+    with pytest.raises(ValueError, match="Trial or analysis changed"):
+        exec(cells[16], ns)  # noqa: S102 - detect replaced inputs
+    analysis.write_bytes(original)
     (tmp_path / "model/weights.bin").write_bytes(b"wrong")
     with pytest.raises(subprocess.CalledProcessError):
         ns["analyze_trial"]("nllb")

@@ -23,7 +23,7 @@ and simulated annotations are for learning only.
 Kaggle. Upload or import the toy notebook and select a Python kernel.
 No accelerator, Hugging Face account or corpus is required. Enable
 Internet for missing dependencies. Toy01 needs only standard Python.
-Toy02 installs SacreBLEU and NumPy into a temporary directory as needed.
+Toy02 installs SacreBLEU, NumPy and Matplotlib into a temporary directory as needed.
 
 **Local computer.** Install [Python](https://www.python.org/downloads/)
 3.11 or 3.12. Open a terminal in the folder containing the toy notebooks.
@@ -36,14 +36,14 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install jupyterlab ipykernel
-python -m pip install sacrebleu==2.4.3 "numpy>=1.26,<3"
+python -m pip install sacrebleu==2.4.3 "numpy>=1.26,<3" "matplotlib>=3.7,<4"
 python -m pip check
 python -m jupyter lab
 ```
 
 Open Toy01-Translation.ipynb and run the cells in order. Expect 50% then
 75% exact matches. Next run Toy02-ErrorReview.ipynb. If the kernel cannot
-find the libraries, run `%pip install sacrebleu==2.4.3 "numpy>=1.26,<3"`
+find the libraries, run `%pip install sacrebleu==2.4.3 "numpy>=1.26,<3" "matplotlib>=3.7,<4"`
 in a scratch cell and restart. Use the private GPU workflow for real data.
 
 ## CPU review after inference
@@ -94,7 +94,7 @@ if torch.cuda.is_available():
 Proceed only if you see True and the intended GPU. Select the accelerator
 before installing dependencies. On managed hosts keep the working CUDA
 PyTorch build. On a local GPU follow the commands below. Step 1 installs
-Transformers, SacreBLEU, IndicTransToolkit and tokenizer dependencies in
+Transformers, SacreBLEU, Matplotlib, IndicTransToolkit and tokenizer dependencies in
 the active kernel. Restart once, then continue at step 2. If the runtime
 is replaced, repeat setup. Prepare [model access and the read token](phase56-colab-kaggle.md#prepare-once)
 before using GPU time.
@@ -136,5 +136,6 @@ Follow the [modest GPU guide](lightning-setup.md) for [free accounts](lightning-
 3. Run step 5. Enter the token only at the hidden prompt. Save both printed revisions. Run step 6 for NLLB.
 4. Review the linked IndicTrans2 code at that revision before enabling step 7. For NLLB alone skip 7 and set `MODE = 'nllb'` in step 10.
 5. Run step 8 for the trial archive. Run 9–10 for the separate private review ZIP before stopping the runtime. Verify both digests. Open the extracted index.html locally. Use optional step 11 for reviewer exports or run [offline review statistics](analysis.md#record-and-compare-human-judgments) later.
+6. Run [step 12](publication.md#from-a-notebook) before ending the session for Markdown, LaTeX and two figures. Save the separate publication ZIP. With saved analysis.json you can also generate this package later on CPU.
 
 R1 is pending development data. Keep all archives, dashboards and judgments outside Git. Treat Bhojpuri and Magahi proxy results separately.

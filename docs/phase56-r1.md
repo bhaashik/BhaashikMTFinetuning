@@ -65,14 +65,20 @@ expected hash to force acceptance. Use a separate version for changes.
 
 ## Review actual translations in Colab
 
-Use steps 9–11 of Phase56-R1.ipynb after saving the original trial ZIP.
+Use steps 9–12 of Phase56-R1.ipynb after saving the original trial ZIP.
 Step 10 reads the current trial directly. It rechecks checkpoint files,
 prediction hashes, development inputs and settings. Keep the snapshots
 available. For NLLB alone skip step 7 and set MODE to 'nllb'. The default
-paired mode requires the approved IndicTrans2 run. Keep both ZIPs private.
+paired mode requires the approved IndicTrans2 run. Keep every ZIP private.
 
 Extract the second ZIP and open index.html offline. Follow the
 [review guide](analysis.md) for filters, annotations and agreement.
 Use the matching analysis.json with step 11. Dashboard flags need human
 verification. Report pending references, proxy routes and small document
 counts alongside scores. Do not pool R1 with historical runs.
+
+Run [step 12](publication.md#from-a-notebook) for a third archive containing
+summary.md, summary.tex, scores.png and signals.png. Check its digest before
+releasing the runtime. Keep the step 8 and 10 archives for reproducibility.
+If you already closed the session, run the portable publication command
+on the saved analysis.json with optional matching agreement.json.

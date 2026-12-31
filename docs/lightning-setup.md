@@ -25,7 +25,7 @@ is absent. These instructions cover one model at a time and no training.
 3. Upload Toy01-Translation.ipynb and Toy02-ErrorReview.ipynb using the
    file browser. Run Toy01 first. It needs only Python. Toy02 installs
    missing packages in temporary storage. If Internet will be disabled,
-   run `%pip install sacrebleu==2.4.3 "numpy>=1.26,<3"` while connected,
+   run `%pip install sacrebleu==2.4.3 "numpy>=1.26,<3" "matplotlib>=3.7,<4"` while connected,
    restart the kernel and run Toy02. Expect three candidate exact matches
    out of four and a disagreement on bus1. No model token is needed.
 4. For real work, verify corpus permissions before placing any private
@@ -110,6 +110,7 @@ is absent. These instructions cover one model at a time and no training.
 
 - For the full in-session checks, retain the pinned snapshots and run
   steps 9–10 before switching machines. Download both ZIPs from WORK_DIR.
+  Optionally run [step 12](publication.md#from-a-notebook) and download its separate ZIP.
   These calculations use CPU but the allocated GPU may still cost money.
 - For a shorter GPU session, download the step 8 trial ZIP, save its
   printed digest and verify the received copy. Use the

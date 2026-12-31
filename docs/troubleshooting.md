@@ -10,7 +10,7 @@ private paths and notebook outputs. Revoke any exposed token.
 | Symptom | Check and recovery |
 |---|---|
 | Missing module or wrong Python | Print `sys.executable` in the kernel. Install with `%pip` there and restart it. In a terminal use `python -m pip check` in the active environment. |
-| Toy02 tries to download dependencies | Preinstall `sacrebleu==2.4.3` and `"numpy>=1.26,<3"` in that kernel, then restart. Toy01 needs only Python. |
+| Toy02 tries to download dependencies | Preinstall `sacrebleu==2.4.3`, `"numpy>=1.26,<3"` and `"matplotlib>=3.7,<4"` in that kernel, then restart. Toy01 needs only Python. |
 | CUDA unavailable | Run `nvidia-smi` and confirm `torch.cuda.is_available()` in the actual kernel. Select the GPU first, then restart with CUDA PyTorch. Keep the step 2 guard intact. |
 | Lightning only offers CPU or asks for payment | Check the active team, credits and machine permissions. Use the [CPU path](phase56-quickstart.md#cpu-installation) until GPU access and cost are authorized. See [Lightning setup](lightning-setup.md). |
 | GPU out of memory | Stop other workloads you own. Restart and use batch 2, then 1 with a fresh trial ID each time. Repeat every compared host at the same setting. Keep the pinned revisions, beams and length limit. |
@@ -59,3 +59,15 @@ private paths and notebook outputs. Revoke any exposed token.
    PNGs beside the report and compile from that folder. For missing TeX
    packages use the [compilation instructions](publication.md#read-the-four-outputs).
    The Markdown version works without TeX.
+
+## Notebook publication ZIP
+
+- **Step 12 reports a changed trial.** Confirm the kernel, mode, host, batch
+  and pinned revisions. Rerun step 10 in the matching session. For saved
+  outputs use the [portable workflow](publication.md#from-the-portable-evaluation-zip).
+- **Review statistics are missing.** Each new step 10 clears the prior
+  review selection. Run step 11 with matching exports, then run 12 again.
+  In Toy02 repeat steps 5 and 6 with the original toy examples.
+- **Charts fail after upgrading an older notebook.** Reinstall dependencies
+  from the updated setup cell and restart. Stage the new embedded generator
+  in step 9 before generating Phase 5.6 results.

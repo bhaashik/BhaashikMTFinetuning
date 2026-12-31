@@ -13,6 +13,22 @@ are still pending. Keep the three refactor branches separate from main.
 | BhaashikEmbedAlign | refactor/corpus-alignment | d3ed4e6 | Document tracing, direction evidence and cross-host checks |
 | BhaashikMTFinetuning | refactor/parallel-data | 40aae57 | Split protection, inference, paired evaluation |
 
+## Notebook publication steps
+
+Phase 5.6 step 12 and Toy02 step 6 embed the writer from b2d203b.
+Use the [notebook instructions](docs/publication.md#from-a-notebook).
+The trial and analysis archives remain separate. Do not mix synthetic
+and real results. When changing publication.py, synchronize the embedded
+module in both Phase 5.6 variants and Toy02. Run the paired GPU fixture,
+toy notebook, standalone notebook and publication tests.
+
+Verification included all 153 launcher previews and the private R1
+integrity check. The publication ZIPs from Toy02 and both Phase 5.6
+variants compiled with two passes of pdflatex using synthetic results.
+Checks covered optional reviewer statistics, changed inputs, synthetic
+labels and the four permitted report files. The GPU host fixtures simulate
+provider behavior and cannot verify real model quality or GPU capacity.
+
 ## Writing from completed analyses
 
 Install the publication extra or rebuild the portable evaluation ZIP.

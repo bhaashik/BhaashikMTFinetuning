@@ -281,7 +281,11 @@ approval are required.
    agreement.json. Use two independent reviewers for agreement. For delayed
    reviews stop paid compute and use the [offline review commands](analysis.md#record-and-compare-human-judgments)
    with that exact analysis.json. No GPU is needed for ratings.
-8. After verifying downloads, stop the Lightning machine and confirm GPU
+8. For [publication notes](publication.md#from-a-notebook), run step 12
+   after step 10 or optional step 11. Save and verify the third ZIP. Keep
+   summary.md, summary.tex and both figures together. For an offline run
+   use the portable writer on the step 10 analysis.json.
+9. After verifying downloads, stop the Lightning machine and confirm GPU
    billing has stopped, disconnect the Colab runtime, stop the Kaggle
    session or shut down local Jupyter as appropriate. Follow your retention
    policy for private data, cached models and notebook history.

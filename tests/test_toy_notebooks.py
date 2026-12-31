@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+from zipfile import ZipFile
 
 ROOT = Path(__file__).parents[1]
 
@@ -28,10 +29,26 @@ def test_translation_lesson(tmp_path, monkeypatch):
 def test_review_lesson(tmp_path, monkeypatch):
     monkeypatch.setattr("tempfile.tempdir", str(tmp_path))
     ns = lesson("Toy02-ErrorReview")
-    for name in ["analysis.py", "analysis.html", "evaluation.py", "data.py"]:
+    for name in [
+        "analysis.py",
+        "analysis.html",
+        "publication.py",
+        "evaluation.py",
+        "data.py",
+    ]:
         assert (ns["pkg"] / name).read_bytes() == (
             ROOT / "src/bhaashik" / name
         ).read_bytes()
+    with ZipFile(ns["publication_zip"]) as z:
+        assert set(z.namelist()) == {
+            "summary.md",
+            "summary.tex",
+            "scores.png",
+            "signals.png",
+        }
+        assert b"Synthetic practice" in z.read("summary.md")
+        assert b"Interrater agreement" in z.read("summary.tex")
+        assert b"bus1" not in z.read("summary.md")
     assert ns["agreement"]["comparisons"][0]["adjudicate"] == ["bus1"]
     assert "reference_number_change" in ns["data"]["rows"][0]["flags"]
     assert ns["scores"]["prediction"]["exact"] == 3
