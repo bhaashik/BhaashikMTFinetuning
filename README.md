@@ -1,6 +1,6 @@
 # Bhaashik · Hindi-belt neural machine translation
 
-[Automate the Lightning checks](scripts/lightning/README.md) from this branch. One toolkit runs all three projects. Start with CPU and import the private results JSON into the 16-check worksheet.
+[Lightning AI quickstart for all three repositories — CPU, GPU, checkpoint recovery and results import](scripts/lightning/README.md) from this branch. One toolkit runs all three projects. Start with CPU and import the private results JSON into the 16-check worksheet.
 
 [Lightning AI checklist](docs/lightning-checklist.md) · [Interactive Lightning worksheet](docs/lightning-checklist-interactive.html)
 

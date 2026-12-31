@@ -1,5 +1,7 @@
 # Lightning AI · Remaining manual tests
 
+Follow the [automated quickstart](../scripts/lightning/README.md) for setup and execution. Use this page for manual observations. Import the final runner JSON before filling in manual entries because loading a record replaces the form.
+
 Use a **new private Studio on CPU**. This worksheet has 16 hosted checks. Codex already passed the local CPU workflows. Start a separate record for each Lightning run. Never copy private evidence, credentials, corpus sentences or reviewer names into notes. Record short evidence IDs instead. Export before closing and load the saved JSON after each restart.
 
 **Run order** · C01–C05 for setup → C10–C11 for host parity → C12–C14 for real sleep and recovery → G01–G04 for a single GPU → G05 only with authorization → G06 for shutdown, even after a failure.

@@ -2,7 +2,11 @@
 
 ## Lightning automation
 
-Use [scripts/lightning](scripts/lightning/README.md) from any one of the three refactor branches. Run setup, CPU start, an actual Studio stop and wake, then CPU resume. Repeat on GPU with the same lab and run ID. Use `--confirm-wake` only after verifying a real stop and wake. The optional CPU regression flag includes the sibling exchange and Node tests.
+Start with the [CPU-to-GPU quickstart](scripts/lightning/README.md). It includes regression testing, persistent path restoration, private backups at both pauses and final worksheet import. Use one toolkit for all three repositories. Preserve the original run directory and store reviewed exports separately. Keep hosted wake, CUDA, charges and G05 pending until independently verified.
+
+Local quickstart rehearsal with synthetic fixtures and preconfigured CPU dependencies passed 810 regression tests with 24 conditional skips. All four toy notebooks ran. After a process restart, full and LoRA training recovered from step 6 and reached 72. Chromium verified worksheet import and export across all three projects. The GPU preflight correctly blocked without CUDA. These checks leave the hosted campaign open.
+
+Use the same lab and run ID on CPU and GPU. Only pass `--confirm-wake` after a real stop and wake on the corresponding machine.
 
 Import `private/automation/<run>/results.json` into the [Lightning worksheet](docs/lightning-checklist-interactive.html). Keep lab files, logs, checkpoints and browser exports outside Git. The runner checks synthetic examples. Paid resource controls, private R1 authorization, hosted validation and final integration decisions remain manual.
 
