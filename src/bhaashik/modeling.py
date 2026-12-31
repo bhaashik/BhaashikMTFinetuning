@@ -177,7 +177,20 @@ def train(config_path):
         eval_strategy="epoch",
         logging_steps=10, report_to="none", dataloader_num_workers=0,
         predict_with_generate=False, optim="adamw_torch")
-    trainer = Seq2SeqTrainer(model=model, args=args, tokenizer=tokenizer,
+    class ResumableTrainer(Seq2SeqTrainer):
+        def _load_rng_state(self, checkpoint):
+            # Transformers 4.46 stores NumPy's uint32 RNG array in rng_state.pth.
+            # PyTorch 2.6 defaults to weights_only. Limit the extra types to this load.
+            if not hasattr(torch.serialization, "safe_globals"):
+                return super()._load_rng_state(checkpoint)
+            import numpy as np
+            core = np._core if int(np.__version__.split(".")[0]) >= 2 else np.core
+            rng_types = [core.multiarray._reconstruct, np.ndarray, np.dtype,
+                         type(np.dtype("uint32"))]
+            with torch.serialization.safe_globals(rng_types):
+                return super()._load_rng_state(checkpoint)
+
+    trainer = ResumableTrainer(model=model, args=args, tokenizer=tokenizer,
                 train_dataset=dataset(config["train_file"]), eval_dataset=dataset(config["dev_file"]),
                 data_collator=DataCollatorForSeq2Seq(tokenizer, model=model, pad_to_multiple_of=8),
                 callbacks=[backup_callback])
@@ -257,7 +270,7 @@ def translate(model_id, src, tgt, input_path, output, revision=None, batch_size=
                     length_penalty=length_penalty)
                 for i, text in zip(batch_indices, tokenizer.batch_decode(
                         tokens, skip_special_tokens=True)):
-                    predictions[i] = text
+                    predictions[i] = text if text.strip() else ""  # Keep missing output in scoring.
     output = Path(output)
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("w", encoding="utf-8") as handle:

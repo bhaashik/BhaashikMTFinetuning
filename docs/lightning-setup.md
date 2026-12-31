@@ -1,5 +1,7 @@
 # Lightning AI Studio on a modest GPU
 
+[Lightning terminal guide](lightning-terminal.md) covers CPU and GPU machines, cost comparisons, installation, training, checkpoint recovery and shutdown.
+
 Start with CPU practice. Rent a GPU only for the part that needs it.
 A single NVIDIA T4 with 16 GB of video memory, **if offered**, is a
 reasonable first machine to try for Phase 5.6 inference. This is a sizing

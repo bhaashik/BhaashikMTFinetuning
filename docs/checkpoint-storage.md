@@ -1,5 +1,7 @@
 # Disk-safe model checkpoint storage (Kaggle / Colab)
 
+[Lightning terminal guide](lightning-terminal.md) covers CPU and GPU machines, cost comparisons, installation, training, checkpoint recovery and shutdown.
+
 ## Why training filled Kaggle storage
 
 Hugging Face `Trainer` used to write intermediate epoch checkpoints under

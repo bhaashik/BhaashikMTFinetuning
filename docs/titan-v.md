@@ -9,7 +9,7 @@ Use a Linux desktop with an NVIDIA driver compatible with CUDA 11.8. Check `nvid
 Recommended host resources are 32 GB RAM and enough free SSD space for model downloads, optimizer checkpoints and candidate copies. Allow at least 30 GB for an initial NLLB workflow and more for OneNMT repair branches; every copied checkpoint can consume several additional GB. These are planning budgets, not measured peak requirements.
 
 ```bash
-git clone https://github.com/bhaashik/BhaashikMTFinetuning.git
+git clone --branch refactor/parallel-data --single-branch https://github.com/bhaashik/BhaashikMTFinetuning.git
 cd BhaashikMTFinetuning
 python3.11 -m venv .venv
 source .venv/bin/activate

@@ -1,5 +1,7 @@
 # Quickstart: from checkout to research artifacts
 
+[Lightning terminal guide](lightning-terminal.md) covers CPU and GPU machines, cost comparisons, installation, training, checkpoint recovery and shutdown.
+
 [Prepare publication tables and figures](publication.md) · [Troubleshooting](troubleshooting.md)
 
 [CPU setup](phase56-quickstart.md#cpu-installation) · [GPU setup](phase56-quickstart.md#gpu-installation) · [Lightning on a modest GPU](lightning-setup.md)
@@ -95,7 +97,7 @@ bhaashik translate --model runs/bho-hin-lora-s42 \
 
 Add `--revision IMMUTABLE_HUB_COMMIT` to baseline generation and put the same revision in training config for final comparisons. Public ungated model downloads need Internet access, not a token pasted into code. Respect upstream licenses/access terms. If your network blocks the Hub/CDN, use supported network settings or transfer complete model assets; do not disable TLS verification.
 
-Training exports a merged/full HF model and tokenizer in the run root. LoRA consumers do not need a PEFT wrapper. `run_manifest.json` records data hashes, configuration, package versions, device, trainable parameters and dev loss. Checkpoints under `checkpoints/` support resuming; preserve those as well as the merged export if a run may be interrupted.
+Training exports a merged/full HF model and tokenizer in the run root. LoRA consumers do not need a PEFT wrapper. `run_manifest.json` records data hashes, configuration, package versions, device, trainable parameters and dev loss. For resumable epoch saves, set `checkpoint_storage` to `working` and `checkpoint_model_only` to `false` before training. Keep the complete checkpoints and the merged export. Default scratch saves may be removed and model-only files lack optimizer state.
 
 ## 5. Evaluate and export human review
 

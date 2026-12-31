@@ -2,7 +2,7 @@
 
 ## Open and select a GPU
 
-[Open the NLLB research notebook](https://colab.research.google.com/github/bhaashik/BhaashikMTFinetuning/blob/main/notebooks/01_nllb_research.ipynb). Select a GPU hardware accelerator in Runtime settings before running the setup cell. Free GPU allocation and session duration vary; access is not guaranteed. Check the assigned device, not the notebook's metadata.
+[Open the NLLB research notebook](https://colab.research.google.com/github/bhaashik/BhaashikMTFinetuning/blob/refactor/parallel-data/notebooks/01_nllb_research.ipynb). Select a GPU hardware accelerator in Runtime settings before running the setup cell. Free GPU allocation and session duration vary; access is not guaranteed. Check the assigned device, not the notebook's metadata.
 
 The notebook clones into `/content/BhaashikMTFinetuning` and installs the project. It preserves the runtime's CUDA PyTorch rather than automatically replacing it. Dependencies are pinned for the HF training stack; the exact Colab runtime has not been validated here. Run setup before importing Torch/Transformers. The shared setup script requires native wheels for SentencePiece/Tokenizers and streams pip errors; it does not install compiler tools or call sudo. If installation changes already-imported packages, restart the session and rerun setup before proceeding.
 

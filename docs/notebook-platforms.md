@@ -89,6 +89,7 @@ for path in sorted(Path("/kaggle/input").rglob("*")):
    beside each cell). The first setup cell clones the repo when absent and
    installs dependencies without a terminal. A new session normally has no
    previous `/kaggle/working/BhaashikMTFinetuning/` folder.
+   Use `refactor/parallel-data` for these notebooks. Setup stops on another Git branch. Save existing work and use a fresh checkout.
    `refresh_repo=True` runs `git pull --ff-only` when a checkout exists.
 7. If you change the input data, use a new `dataset_id`. If you change
    model/training settings, use a new `run_label`. For valid model comparisons,

@@ -1,5 +1,7 @@
 # Phase 5.6 CPU and GPU quickstarts
 
+[Lightning terminal guide](lightning-terminal.md) covers CPU and GPU machines, cost comparisons, installation, training, checkpoint recovery and shutdown.
+
 [Prepare publication tables and figures](publication.md) · [Troubleshooting](troubleshooting.md)
 
 ## Choose a setup
@@ -10,6 +12,17 @@
 | Score existing outputs, visualize errors, compare judgments | CPU | [CPU review](#cpu-review-after-inference) |
 | Run the Phase 5.6 pretrained experiment | NVIDIA CUDA GPU | [GPU installation](#gpu-installation) |
 | Choose an affordable Studio machine | CPU first | [Lightning free and paid setup](lightning-setup.md) |
+
+## Training and fine-tuning on CPU
+
+Use [Toy03 for full training](https://github.com/bhaashik/BhaashikMTFinetuning/blob/refactor/parallel-data/notebooks/Toy03-Training.ipynb)
+or [Toy04 for LoRA](https://github.com/bhaashik/BhaashikMTFinetuning/blob/refactor/parallel-data/notebooks/Toy04-LoRA.ipynb).
+Download the raw notebook and start a fresh kernel. Follow the
+[training environment setup](lightning-terminal.md#3-install-from-the-refactor-branch)
+for PyTorch and the training extras. The lighter installation below covers
+Toy01 and Toy02. For a terminal restart exercise follow
+[section 4](lightning-terminal.md#4-rehearse-training-and-recovery-on-cpu).
+Use only the invented data in these lessons.
 
 ## CPU installation
 

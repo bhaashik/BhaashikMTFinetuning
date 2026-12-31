@@ -1,11 +1,15 @@
 # Bhaashik · Hindi-belt neural machine translation
 
+[Lightning terminal guide](docs/lightning-terminal.md) covers CPU and GPU machines, cost comparisons, installation, training, checkpoint recovery and shutdown.
+
 [Prepare publication tables and figures](docs/publication.md) · [Troubleshooting](docs/troubleshooting.md)
 
 For a worked example, run Toy02 through step 6. For private development
 results, run [Phase 5.6 R1](notebooks/Phase56-R1.ipynb) step 12 after
 step 10 or optional reviewer aggregation in step 11. Keep the four files
 in the publication ZIP together and review disclosure risks before sharing.
+
+For training practice, run [Toy03](notebooks/Toy03-Training.ipynb) for full training or [Toy04](notebooks/Toy04-LoRA.ipynb) for LoRA. Both include checkpoint recovery and evaluation on invented examples. Use `python scripts/training_toy.py --help` for terminal instructions.
 
 New to translation evaluation? Try [a tiny translator](notebooks/Toy01-Translation.ipynb) and [error review with a dashboard](notebooks/Toy02-ErrorReview.ipynb). Both run independently on CPU using invented examples. The second installs missing dependencies when necessary.
 

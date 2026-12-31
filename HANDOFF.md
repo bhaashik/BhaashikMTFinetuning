@@ -1,5 +1,11 @@
 # BMM translation research at Phase 5.6
 
+Use `refactor/parallel-data` for this checkout. Verify with `git branch --show-current` before running setup or refreshing an existing clone. Keep private inputs, outputs and checkpoints outside Git.
+
+Before considering a merge to main, record the tested commit, host, device, commands, results and any failures. Review the diff and select only changes that passed manual testing.
+
+[Lightning terminal guide](docs/lightning-terminal.md) covers CPU and GPU machines, cost comparisons, installation, training, checkpoint recovery and shutdown.
+
 [Prepare publication tables and figures](docs/publication.md) · [Troubleshooting](docs/troubleshooting.md)
 
 [Phase 5.6 GPU quickstarts](docs/phase56-quickstart.md) · [Full setup and review instructions](docs/phase56-colab-kaggle.md)
@@ -12,6 +18,39 @@ are still pending. Keep the three refactor branches separate from main.
 | BhaashikPyAlign | refactor/reconcile-pyalign | f13ae8d | Review, adjudication, batching, private development export |
 | BhaashikEmbedAlign | refactor/corpus-alignment | d3ed4e6 | Document tracing, direction evidence and cross-host checks |
 | BhaashikMTFinetuning | refactor/parallel-data | 40aae57 | Split protection, inference, paired evaluation |
+
+## Refactor verification
+
+The CPU run passed 204 MT tests with 33 warnings. Five additional
+checkout tests passed separately in tests/test_notebook_branch.py.
+Run `python -m pytest -q` for both sets. The site and extracted training
+package passed smoke checks, including the toy dashboard and publication
+files. Full training and LoRA each produced identical final CPU weights
+with and without a step 6 restart. These checks used synthetic training
+data. They do not establish translation quality or hosted GPU performance.
+
+## Manual checks before merging
+
+Use a fresh private Studio and the [terminal walkthrough](docs/lightning-terminal.md).
+Start on CPU. Run [Toy03](notebooks/Toy03-Training.ipynb) and
+[Toy04](notebooks/Toy04-LoRA.ipynb) with new output folders. Pause at step 6,
+stop the machine, reopen the same workspace and resume to step 72. Check
+that evaluation includes both test rows and the dashboard opens. On a GPU,
+verify CUDA, repeat LoRA, record peak memory and credits, then confirm the
+machine stops. No paid Studio or GPU validation has been recorded here.
+Keep Phase 5.6 inference separate and use approved development inputs only.
+
+## CPU training and restart rehearsal
+
+Toy03 and Toy04 bundle the trainer, checkpoint storage, data, language and
+evaluation modules. Regenerate with `python scripts/build_training_toys.py`
+after changing these sources. The terminal runner uses the same cells.
+The first full-state checkpoint is step 6. Resume to 72 and inspect
+development loss and generated hypotheses. The tiny model can repeat
+words or give empty output. No quality claim follows from this exercise.
+The Transformers 4.46 RNG restore path now permits NumPy uint32 state
+during that specific load. Keep the original package versions and only
+use trusted checkpoints. Phase 5.6 remains inference-only.
 
 ## Notebook publication steps
 
@@ -41,7 +80,7 @@ omits source text, predictions, reviewer names, input filenames and row IDs.
 Record model revisions and experimental details from the original trial.
 Never infer research conclusions from toy scores or source-copy overlap.
 
-The MT suite passed 202 tests with 33 warnings. Portable execution and
+The earlier publication suite passed 202 tests with 33 warnings. Portable execution and
 two-pass LaTeX compilation were exercised with invented paired outputs.
 Separate checks covered a simulated three-route experiment and the private
 R1 copy control. No pretrained GPU result has been established.
