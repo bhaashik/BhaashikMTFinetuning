@@ -1,5 +1,21 @@
 # BMM translation research at Phase 5.6
 
+## D01 rerun and Lightning testing
+
+[Lightning AI checklist](docs/lightning-checklist.md) · [Interactive Lightning worksheet](docs/lightning-checklist-interactive.html)
+
+PyAlign `6a301b9`, EmbedAlign `a99cd8b` and MT `7b1fb60` passed D01. The
+remote revisions matched, the whitespace checks were clean and the simulated
+merges had no conflicts. The local record now has 14 passes, eight blocked
+checks and no failures. This is a review of the listed baselines.
+
+Review CPU lessons, imports and reporting. Require C12–C13 for Studio recovery, G02–G04 for GPU training and authorized G05 evidence for R1.
+
+Use the blank 16-check worksheet for a separate hosted run. Record the actual
+commit IDs in C03. Verify CPU recovery before allocating a GPU and confirm
+shutdown in G06. Keep worksheet exports, evidence and private data outside
+Git. Refresh D01 and D02 on the proposed integration before merging.
+
 ## Manual testing before merge
 
 Use the [22-step checklist](docs/manual-testing.md) or download the [offline worksheet](docs/manual-testing-interactive.html). Start a new record for each set of three commit IDs. Check the approval import in C08, CPU lessons and reports in C11–C14, and GPU restart in G04. Track authorized R1 inference separately in G05.

@@ -1,5 +1,11 @@
 # Bhaashik · Hindi-belt neural machine translation
 
+[Lightning AI checklist](docs/lightning-checklist.md) · [Interactive Lightning worksheet](docs/lightning-checklist-interactive.html)
+
+D01 passed on all three reviewed branches. Review CPU lessons, imports and reporting. Require C12–C13 for Studio recovery, G02–G04 for GPU training and authorized G05 evidence for R1.
+
+Download the raw HTML and open it locally. Start on CPU. Export the record before closing and keep it outside Git.
+
 [Manual testing checklist](docs/manual-testing.md) · [Interactive worksheet](docs/manual-testing-interactive.html)
 
 Test all three refactor branches on Lightning CPU first, then GPU. Download the raw HTML file and open it locally. Export the record before closing and keep it outside Git.
