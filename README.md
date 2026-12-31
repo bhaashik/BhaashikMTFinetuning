@@ -1,5 +1,9 @@
 # Bhaashik · Hindi-belt neural machine translation
 
+[Manual testing checklist](docs/manual-testing.md) · [Interactive worksheet](docs/manual-testing-interactive.html)
+
+Test all three refactor branches on Lightning CPU first, then GPU. Download the raw HTML file and open it locally. Export the record before closing and keep it outside Git.
+
 [Lightning terminal guide](docs/lightning-terminal.md) covers CPU and GPU machines, cost comparisons, installation, training, checkpoint recovery and shutdown.
 
 [Prepare publication tables and figures](docs/publication.md) · [Troubleshooting](docs/troubleshooting.md)

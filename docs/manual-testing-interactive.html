@@ -1,0 +1,601 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bhaashik · Manual merge checks</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.58 system-ui;color:#193044;margin:0;background:#f6f8f9}main,nav{max-width:1050px;margin:auto;padding:16px 4vw}header{position:sticky;top:0;background:#12334a;color:white;z-index:2}nav,.control{display:flex;gap:10px;align-items:center;flex-wrap:wrap}nav b{margin-right:auto}button,select,textarea,input,.file{font:inherit;border:1px solid #b4c6cd;border-radius:5px;background:white;color:#133b51;padding:5px 10px}button,.file,select{cursor:pointer}h1,h2,h3{line-height:1.25;scroll-margin-top:150px}h1{font-size:clamp(30px,4vw,44px)}h2{margin-top:48px;border-bottom:2px solid #199182;padding-bottom:10px}h3{margin:36px 0 12px;color:#07685c}a{color:#00655f}pre{background:#102939;color:#f5faff;padding:16px;border-radius:8px;overflow:auto;font:14px/1.6 monospace}code{overflow-wrap:anywhere}table{display:block;overflow:auto;border-collapse:collapse;background:white;width:100%}td,th{padding:10px;border:1px solid #ccd9dd;vertical-align:top;text-align:left}th,.control,.toc{background:#e1f1ee}.control,.toc{padding:14px;border-radius:8px}.control textarea{flex:1;min-width:210px}.control:has(select.pass){border-left:6px solid #087969}.control:has(select.hold){border-left:6px solid #b63a17}textarea{width:100%}small{display:block}li{margin-bottom:6px}.toc>ul{columns:2;padding-left:22px}.toc>ul>li{break-inside:avoid}#info{background:#fff;padding:12px}input[type=file]{display:none}@media(max-width:700px){.toc>ul{columns:1}nav{font-size:13px}main{padding:14px}}@media print{header,.toc,button{display:none}pre{white-space:pre-wrap;color:black;background:white}table{display:table;font-size:12px}h3,h2{break-after:avoid}.control{break-inside:avoid}textarea{height:auto}}
+</style>
+<header><nav><b id="count"></b><button id="save">Export record</button><label class="file">Load record<input id="load" type="file" accept=".json"></label><button onclick="window.print()">Print</button></nav></header><main>
+<div id="info">Offline worksheet · Export a private JSON record before closing. Reload it to continue. No automatic saving or uploads. Use short evidence IDs, never secrets or corpus text.
+<textarea id="session" placeholder="Tester · UTC · Studio · CPU/GPU · candidate and main SHAs · credits" aria-label="Session details"></textarea></div><h1 id="bhaashik-manual-merge-checklist">Bhaashik manual merge checklist</h1>
+<p>Lightning AI Studio · CPU first, then one GPU · Three refactor candidates</p>
+<p>Start with an empty checklist. Mark a step PASS only after checking its expected result. Use FAIL for wrong behavior, BLOCKED for unavailable resources and N/A only with a written reason. Keep one record per tested revision set. A previous local pass cannot certify a Lightning run. All examples use Bash. Run one block at a time and stop on unexpected errors. Do not paste secrets in commands, logs or notes.</p>
+<table>
+<thead>
+<tr>
+<th>Candidate</th>
+<th>Branch</th>
+<th>Code baseline before checklist publication</th>
+<th>What to decide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/bhaashik/BhaashikPyAlign/tree/refactor/reconcile-pyalign">PyAlign</a></td>
+<td>refactor/reconcile-pyalign</td>
+<td>2a4384a</td>
+<td>Review, approvals, interchange and neural alignment</td>
+</tr>
+<tr>
+<td><a href="https://github.com/bhaashik/BhaashikEmbedAlign/tree/refactor/corpus-alignment">EmbedAlign</a></td>
+<td>refactor/corpus-alignment</td>
+<td>c48f3c6</td>
+<td>Proposal generation, traceability and embedding workflows</td>
+</tr>
+<tr>
+<td><a href="https://github.com/bhaashik/BhaashikMTFinetuning/tree/refactor/parallel-data">MT</a></td>
+<td>refactor/parallel-data</td>
+<td>ab9ae71</td>
+<td>Training, resume, evaluation, publication and Phase 5.6</td>
+</tr>
+</tbody>
+</table>
+<div class="toc">
+<ul>
+<li><a href="#1-lightning-cpu-workspace">1. Lightning CPU workspace</a><ul>
+<li><a href="#c01-create-a-private-studio">C01 · Create a private Studio</a></li>
+<li><a href="#c02-create-one-isolated-test-run">C02 · Create one isolated test run</a></li>
+<li><a href="#c03-check-out-the-three-candidates">C03 · Check out the three candidates</a></li>
+<li><a href="#c04-install-the-cpu-test-environment">C04 · Install the CPU test environment</a></li>
+<li><a href="#c05-check-packaging-and-command-discovery">C05 · Check packaging and command discovery</a></li>
+</ul>
+</li>
+<li><a href="#2-cpu-review-and-interchange">2. CPU review and interchange</a><ul>
+<li><a href="#c06-prepare-and-align-the-bundled-pilot">C06 · Prepare and align the bundled pilot</a></li>
+<li><a href="#c07-verify-decisions-survive-reopening">C07 · Verify decisions survive reopening</a></li>
+<li><a href="#c08-export-and-challenge-the-approval-filter">C08 · Export and challenge the approval filter</a></li>
+<li><a href="#c09-run-regressions-with-sibling-paths">C09 · Run regressions with sibling paths</a></li>
+</ul>
+</li>
+<li><a href="#3-cpu-training-recovery-and-reports">3. CPU training, recovery and reports</a><ul>
+<li><a href="#c10-test-the-alignment-libraries-on-cpu">C10 · Test the alignment libraries on CPU</a></li>
+<li><a href="#c11-run-the-beginner-notebooks">C11 · Run the beginner notebooks</a></li>
+<li><a href="#c12-pause-full-training-and-actually-stop-the-cpu-machine">C12 · Pause full training and actually stop the CPU machine</a></li>
+<li><a href="#c13-verify-recovery-and-evaluation">C13 · Verify recovery and evaluation</a></li>
+<li><a href="#c14-inspect-the-dashboard-and-publication-files">C14 · Inspect the dashboard and publication files</a></li>
+</ul>
+</li>
+<li><a href="#4-lightning-gpu-checks">4. Lightning GPU checks</a><ul>
+<li><a href="#g01-approve-cost-and-change-machine">G01 · Approve cost and change machine</a></li>
+<li><a href="#g02-install-and-verify-cuda">G02 · Install and verify CUDA</a></li>
+<li><a href="#g03-run-both-alignment-backends-on-cuda">G03 · Run both alignment backends on CUDA</a></li>
+<li><a href="#g04-pause-gpu-lora-and-resume-after-a-real-machine-stop">G04 · Pause GPU LoRA and resume after a real machine stop</a></li>
+<li><a href="#g05-optional-restricted-phase-56-r1-inference">G05 · Optional restricted Phase 5.6 R1 inference</a></li>
+<li><a href="#g06-end-paid-compute">G06 · End paid compute</a></li>
+</ul>
+</li>
+<li><a href="#5-decide-what-can-merge">5. Decide what can merge</a><ul>
+<li><a href="#d01-inspect-every-proposed-diff-on-cpu">D01 · Inspect every proposed diff on CPU</a></li>
+<li><a href="#d02-record-a-decision-per-component">D02 · Record a decision per component</a></li>
+</ul>
+</li>
+</ul>
+</div>
+<h2 id="1-lightning-cpu-workspace">1. Lightning CPU workspace</h2>
+<h3 id="c01-create-a-private-studio">C01 · Create a private Studio</h3>
+<ul>
+<li>In <a href="https://lightning.ai/">Lightning</a> select your teamspace, check members, billing, credits, storage fees and idle controls. Create a private Studio on CPU. Start around 4 vCPU and 16 GB RAM if available. Check the actual quote before starting.</li>
+<li>Open Terminal. Choose a persistent, writable folder outside any checkout in the file browser. Open Bash there. Use the same folder after each restart. Record its absolute path privately.</li>
+</ul>
+<pre><code class="language-bash">pwd -P
+df -h .
+free -h
+git --version
+python3.12 --version
+node --version
+git rev-parse --is-inside-work-tree 2&gt;/dev/null || echo &quot;Outside Git&quot;
+</code></pre>
+<p>Expect Python 3.12, Git, Node 24 and Outside Git. If inside Git, change folders. Use a Python 3.12 image and install Node 24 through an approved package manager if missing. With nvm already installed use <code>nvm install 24</code> and <code>nvm use 24</code>. Leave room for two environments and model caches. Recheck free space before downloading weights. Do not expose a public app or port.</p>
+<h3 id="c02-create-one-isolated-test-run">C02 · Create one isolated test run</h3>
+<ul>
+<li>Run once. Save the printed LAB path. A new run gets a new directory.</li>
+</ul>
+<pre><code class="language-bash">umask 077
+export LAB=$(mktemp -d &quot;$PWD/bmm-check-XXXXXX&quot;)
+echo &quot;$LAB&quot;
+cd &quot;$LAB&quot;
+mkdir private
+cat &gt; paths.sh &lt;&lt;'SH'
+umask 077
+set -o pipefail
+export LAB=&quot;$(cd &quot;$(dirname &quot;${BASH_SOURCE[0]}&quot;)&quot; &amp;&amp; pwd -P)&quot;
+export PY=&quot;$LAB/BhaashikPyAlign&quot; EMB=&quot;$LAB/BhaashikEmbedAlign&quot;
+export MT=&quot;$LAB/BhaashikMTFinetuning&quot; OUT=&quot;$LAB/private&quot;
+export EMBEDALIGN_SRC=&quot;$EMB/src&quot; MTFINETUNING_SRC=&quot;$MT/src&quot;
+export HF_HOME=&quot;$OUT/hf&quot; MPLCONFIGDIR=&quot;$OUT/mpl&quot; OMP_NUM_THREADS=1
+export PYTHONNOUSERSITE=1
+unset PYTHONPATH
+SH
+source &quot;$LAB/paths.sh&quot;
+date -u &gt; &quot;$OUT/started.txt&quot;
+</code></pre>
+<p>Expect paths.sh and private alongside the future clones. If mkdir fails, verify the mount and ownership. Do not proceed from a temporary folder. For any fresh terminal, paste the saved path when prompted.</p>
+<pre><code class="language-bash">read -r -p &quot;Absolute LAB folder: &quot; LAB
+source &quot;$LAB/paths.sh&quot;
+cat &quot;$OUT/started.txt&quot;
+</code></pre>
+<h3 id="c03-check-out-the-three-candidates">C03 · Check out the three candidates</h3>
+<ul>
+<li>Clone once. If a folder exists already, inspect it and use a new LAB for a new candidate. Do not pull over unfinished work.</li>
+</ul>
+<pre><code class="language-bash">cd &quot;$LAB&quot;
+git clone --branch refactor/reconcile-pyalign https://github.com/bhaashik/BhaashikPyAlign.git &quot;$PY&quot;
+git clone --branch refactor/corpus-alignment https://github.com/bhaashik/BhaashikEmbedAlign.git &quot;$EMB&quot;
+git clone --branch refactor/parallel-data https://github.com/bhaashik/BhaashikMTFinetuning.git &quot;$MT&quot;
+for r in &quot;$PY&quot; &quot;$EMB&quot; &quot;$MT&quot;; do
+  echo &quot;$r&quot;
+  git -C &quot;$r&quot; status -sb
+  git -C &quot;$r&quot; rev-parse HEAD origin/main
+done | tee &quot;$OUT/revisions.txt&quot;
+</code></pre>
+<ul>
+<li>Verify the branch names. The table identifies the code before the checklist was added. Record the actual full hashes you cloned. Expect a later documentation commit. The two hashes per checkout are candidate and main. Expect no changed files. Review changes since each baseline with the commands below. If code changed, reassess the expected results before testing. If authentication fails use Studio's GitHub connection. Never paste credentials into a URL.</li>
+</ul>
+<pre><code class="language-bash">git -C &quot;$PY&quot; diff --stat 2a4384a HEAD
+git -C &quot;$EMB&quot; diff --stat c48f3c6 HEAD
+git -C &quot;$MT&quot; diff --stat ab9ae71 HEAD
+</code></pre>
+<h3 id="c04-install-the-cpu-test-environment">C04 · Install the CPU test environment</h3>
+<ul>
+<li>Use the MT package and the two alignment source paths. This avoids mixing the two bhaashik namespaces during installation. The probe and exchange use explicit paths. Rehearse packaging separately in C05.</li>
+</ul>
+<pre><code class="language-bash">cd &quot;$LAB&quot;
+python3.12 -m venv cpu
+source &quot;$LAB/cpu/bin/activate&quot;
+python -m pip install -U pip
+python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -e &quot;$MT[train,publication,dev,web]&quot; -e &quot;$EMB&quot; sortedcontainers fasttext-wheel==0.9.2 lxml psutil ipykernel numpy==1.26.4 pyarrow==18.1.0
+python -m pip check
+python -m pip freeze &gt; &quot;$OUT/cpu-packages.txt&quot;
+python -c 'import torch,sys; print(sys.executable,torch.__version__,torch.cuda.is_available())'
+python -m ipykernel install --user --name &quot;cpu-$(basename &quot;$LAB&quot;)&quot; --display-name &quot;CPU $(basename &quot;$LAB&quot;)&quot;
+</code></pre>
+<p>Expect the cpu interpreter, CPU Torch, False and no broken requirements. Keep freeze files private. On a wheel error verify Python version and Linux architecture. Use a supported x86-64 image if needed. If a managed kernel ignores activation, select the named kernel and print sys.executable again. Use separate environments for project-specific extensions.</p>
+<h3 id="c05-check-packaging-and-command-discovery">C05 · Check packaging and command discovery</h3>
+<ul>
+<li>Install PyAlign separately. Smoke-test each entry point and the master launcher.</li>
+</ul>
+<pre><code class="language-bash">python3.12 -m venv &quot;$LAB/review&quot;
+&quot;$LAB/review/bin/python&quot; -m pip install &quot;$PY&quot;
+&quot;$LAB/review/bin/bhaashik-parallel&quot; --help
+&quot;$LAB/review/bin/bhaashik-review&quot; --help
+biembed-sentence-align --help
+bhaashik --help
+cd &quot;$MT&quot;
+python scripts/ui/launch.py --list
+python scripts/ui/launch.py publication --guide
+python scripts/ui/launch.py
+</code></pre>
+<p>Check the list covers all three projects. Search for propose, dashboard and publication, inspect previews and quit without executing examples against private files. If a module is missing check <code>which python</code>, sibling directory names and the launcher overrides in <a href="https://github.com/bhaashik/BhaashikMTFinetuning/blob/refactor/parallel-data/scripts/ui/README.md">UI instructions</a>. An optional SSF warning means treebank refinement remains untested.</p>
+<h2 id="2-cpu-review-and-interchange">2. CPU review and interchange</h2>
+<h3 id="c06-prepare-and-align-the-bundled-pilot">C06 · Prepare and align the bundled pilot</h3>
+<ul>
+<li>Use only the public pilot. Keep all outputs in the private folder. Use a fresh folder for retries.</li>
+</ul>
+<pre><code class="language-bash">cd &quot;$OUT&quot;
+PYTHONPATH=&quot;$PY/src:$EMB/src&quot; python -m bhaashik.align.parallel prepare &quot;$PY/examples/parallel/pilot.jsonl&quot; input --kind jsonl --corpus pilot --segmentation indic --source-lang bho_Deva --target-lang hin_Deva
+python -m bilingual_embeddings.corpus_repair.proposals input/proposals.jsonl dp.jsonl --method dp
+PYTHONPATH=&quot;$PY/src:$EMB/src&quot; python -m bhaashik.align.parallel start-review dp.jsonl project.json
+wc -l dp.jsonl
+python -c 'import json; p=json.load(open(&quot;project.json&quot;)); print(p[&quot;format&quot;],len(p[&quot;rows&quot;]))'
+</code></pre>
+<p>Expect five rows, format bhaashik.review/2, two duplicate flags and one unmatched case. Check row 2 has two target segments, row 3 carries a duplicate flag and row 5 lacks a target. Preserve segment IDs. If counts differ, check indic segmentation, DP method, the fixture and the original row order. Do not silently drop gaps or duplicates.</p>
+<h3 id="c07-verify-decisions-survive-reopening">C07 · Verify decisions survive reopening</h3>
+<ul>
+<li>Start the editor in a second terminal after restoring LAB as in C02.</li>
+</ul>
+<pre><code class="language-bash">&quot;$LAB/review/bin/bhaashik-review&quot; --port 8765
+</code></pre>
+<p>Use an authenticated private tunnel to the Studio loopback service if your account provides one. A browser on your laptop cannot reach Studio loopback directly. If unavailable, download only the synthetic project.json, run the following on a local machine with Python 3.12, then open http://127.0.0.1:8765/ there. The pinned install below matches the PyAlign code baseline. Substitute your full tested SHA if the editor code has changed. Do not make a public port.</p>
+<pre><code class="language-bash">python3.12 -m venv review-local
+review-local/bin/python -m pip install &quot;git+https://github.com/bhaashik/BhaashikPyAlign.git@2a4384a92aa8601107b3412e20594627bf2302c9&quot;
+review-local/bin/bhaashik-review --port 8765
+</code></pre>
+<ul>
+<li>Open project.json, use a test reviewer and keep the original order. Inspect the text edit preview and cancel. In Verification approve Translation alone for row 1 and check MT eligibility still requires Sentence alignment. Add a note, click out, undo and redo. Save and reopen. Check decisions and history.</li>
+<li>Set <strong>both</strong> Translation and Sentence alignment on rows 1–4 to Approved, Rejected, Flagged, Approved respectively. Leave row 5 pending. Save as checked.json. Reopen, compare all five decisions and transfer checked.json to OUT. Stop the editor with Ctrl+C. If the port is busy use 8877 on both ends. See <a href="https://github.com/bhaashik/BhaashikPyAlign/blob/refactor/reconcile-pyalign/docs/REVIEW.md">editor modes</a>.</li>
+</ul>
+<h3 id="c08-export-and-challenge-the-approval-filter">C08 · Export and challenge the approval filter</h3>
+<ul>
+<li>In the original CPU terminal finalize and import. Use Node 24.</li>
+</ul>
+<pre><code class="language-bash">cd &quot;$OUT&quot;
+PYTHONPATH=&quot;$PY/src:$EMB/src&quot; python -m bhaashik.align.parallel finalize checked.json release
+cat release/counts.json
+python -m bhaashik.review_import release --output pilot-train.jsonl
+wc -l release/approved.jsonl pilot-train.jsonl
+</code></pre>
+<p>Expect two approved rows in each file. Verify rejected, flagged and unmatched text is absent from the import. If wrong, inspect both approval tabs and saved file, then retry with fresh destinations. Never edit the release to make counts match.</p>
+<ul>
+<li>Run this negative test on a disposable copy only.</li>
+</ul>
+<pre><code class="language-bash">cp -r release corrupt-copy
+printf '\n' &gt;&gt; corrupt-copy/approved.jsonl
+python -m bhaashik.review_import corrupt-copy --output must-not-exist.jsonl
+echo &quot;Expected nonzero, observed $?&quot;
+test ! -e must-not-exist.jsonl &amp;&amp; echo &quot;No unsafe export&quot;
+</code></pre>
+<p>Expect an integrity error and no output. A missing dependency or wrong path is not a successful rejection. If modified content passes, block the interchange changes across all three repositories.</p>
+<h3 id="c09-run-regressions-with-sibling-paths">C09 · Run regressions with sibling paths</h3>
+<ul>
+<li>Record failures and skips separately. Run from the CPU environment. Keep these logs private.</li>
+</ul>
+<pre><code class="language-bash">cd &quot;$PY&quot;
+PYTHONPATH=&quot;src:$EMBEDALIGN_SRC&quot; python -m pytest -q -rs | tee &quot;$OUT/py.log&quot;
+node --test tests/*.test.mjs | tee &quot;$OUT/node.log&quot;
+cd &quot;$EMB&quot;
+PYTHONPATH=&quot;src:$PY/src&quot; python -m pytest -o addopts='' -q -rs | tee &quot;$OUT/embed.log&quot;
+cd &quot;$MT&quot;
+PYTHONPATH=src python -m pytest -q -rs | tee &quot;$OUT/mt.log&quot;
+</code></pre>
+<p>Reference counts at the listed revisions are 126 PyAlign Python, 21 Node, 454 EmbedAlign with 24 conditional skips, and 209 MT including five branch checks. Verify zero failures and inspect every skip. The EmbedAlign override disables optional coverage flags. If exchange skips, check node, EMBEDALIGN_SRC and MTFINETUNING_SRC. If MT sees the wrong package, unset global PYTHONPATH and rerun from MT. Warnings about deprecated Trainer arguments are distinct from test errors.</p>
+<h2 id="3-cpu-training-recovery-and-reports">3. CPU training, recovery and reports</h2>
+<h3 id="c10-test-the-alignment-libraries-on-cpu">C10 · Test the alignment libraries on CPU</h3>
+<ul>
+<li>Create a reusable device probe. It builds random weights locally. It checks computation and index ranges, not alignment quality.</li>
+</ul>
+<pre><code class="language-bash">cd &quot;$OUT&quot;
+cat &gt; probe.py &lt;&lt;'PY'
+import math, sys, tempfile, torch
+from pathlib import Path
+from bilingual_embeddings.pretrain.losses import LexicalAnchorPair, lexical_anchor_loss
+from bhaashik.align.backends.transformers import TransformersAlignWrapper
+from transformers import BertConfig, BertModel, BertTokenizerFast
+d = sys.argv[1]
+torch.manual_seed(42)
+x = torch.eye(2, device=d, requires_grad=True)
+loss = lexical_anchor_loss(x, [LexicalAnchorPair(0, 1, 1., &quot;a&quot;, &quot;b&quot;)])
+loss.backward()
+assert loss.device.type == d and abs(loss.item()-1) &lt; 1e-5
+assert torch.isfinite(x.grad).all() and x.grad.abs().sum() &gt; 0
+print(&quot;EmbedAlign&quot;, d, loss.item())
+with tempfile.TemporaryDirectory() as tmp:
+    vocab = Path(tmp)/&quot;vocab.txt&quot;
+    vocab.write_text(&quot;[PAD]\n[UNK]\n[CLS]\n[SEP]\n[MASK]\nred\nblue\n&quot;)
+    BertTokenizerFast(vocab_file=str(vocab)).save_pretrained(tmp)
+    BertModel(BertConfig(vocab_size=7, hidden_size=16, num_attention_heads=2,
+              intermediate_size=32, num_hidden_layers=2)).save_pretrained(tmp)
+    a = TransformersAlignWrapper(tmp, align_layer=1, device=d)
+    links = a.align_sentences_raw(&quot;red blue&quot;, &quot;blue red&quot;)
+    assert next(a.model.parameters()).device.type == d
+    assert links and all(0 &lt;= i &lt; 2 and 0 &lt;= j &lt; 2 and math.isfinite(p)
+                         for i,j,p in links)
+    print(&quot;PyAlign&quot;, d, links)
+PY
+PYTHONPATH=&quot;$PY/src:$EMB/src&quot; python &quot;$OUT/probe.py&quot; cpu
+</code></pre>
+<p>Expect EmbedAlign cpu 1.0 and nonempty PyAlign cpu links. An attention fallback warning can occur with Transformers 4.46.3. If import fails, verify the source paths and package versions. A zero gradient, invalid index or nonfinite score fails the respective backend.</p>
+<h3 id="c11-run-the-beginner-notebooks">C11 · Run the beginner notebooks</h3>
+<ul>
+<li>Copy the clean notebooks outside Git. Start each with a fresh CPU kernel. Use a separate working folder for every run. Keep installation disabled if the environment already meets the lesson requirements.</li>
+</ul>
+<pre><code class="language-bash">mkdir &quot;$OUT/lessons&quot;
+cp &quot;$MT&quot;/notebooks/Toy0[1-4]*.ipynb &quot;$OUT/lessons/&quot;
+ls &quot;$OUT/lessons/&quot;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Notebook</th>
+<th>Manual observation</th>
+<th>Stop and investigate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Toy01</td>
+<td>Four examples, exact match rises from 50% to 75%</td>
+<td>Stale variables or edited examples</td>
+</tr>
+<tr>
+<td>Toy02</td>
+<td>Three exact matches, inspect number issue and reviewer disagreement, generate toy publication ZIP</td>
+<td>Missing plots, dashboard or reviewer export</td>
+</tr>
+<tr>
+<td>Toy03</td>
+<td>All model weights train, pause at 6, resume through 72, inspect development loss and two test hypotheses</td>
+<td>Missing optimizer state or evaluation rows</td>
+</tr>
+<tr>
+<td>Toy04</td>
+<td>Base phase then fewer trainable parameters during LoRA, evaluate baseline and adapted model</td>
+<td>Adapter count equals total or no baseline</td>
+</tr>
+</tbody>
+</table>
+<p>If a kernel restarts, reselect the correct environment. For Toy03/04 use the notebook restore instructions with the whole original folder. Weak output and even zero BLEU can be normal with two examples. Repeated or empty translations must remain represented.</p>
+<h3 id="c12-pause-full-training-and-actually-stop-the-cpu-machine">C12 · Pause full training and actually stop the CPU machine</h3>
+<ul>
+<li>Use a clean terminal run separate from the notebook examples.</li>
+</ul>
+<pre><code class="language-bash">cd &quot;$MT&quot;
+mkdir &quot;$OUT/cpu-runs&quot;
+python scripts/training_toy.py full --root &quot;$OUT/cpu-runs&quot; --pause
+read -r -p &quot;Paste the printed toy-full directory: &quot; RUN
+printf '%s\n' &quot;$RUN&quot; &gt; &quot;$OUT/full.path&quot;
+C=&quot;$RUN/adapted/checkpoints/checkpoint-6&quot;
+ls -lh &quot;$C&quot;
+(cd &quot;$C&quot; &amp;&amp; sha256sum optimizer.pt scheduler.pt rng_state.pth trainer_state.json &gt; &quot;$OUT/state.sha256&quot;)
+cat &quot;$OUT/state.sha256&quot;
+sync
+</code></pre>
+<p>Expect Paused, four hashes and model files. Never stop during a write. Save the entire trusted lesson directory and original package list in approved private storage. If a state file is absent, check for a full checkpoint rather than a merged model. Do not load untrusted checkpoints.</p>
+<ul>
+<li>Close kernels. Use Studio's machine control to stop or sleep the CPU machine. Confirm its state and billing. Closing a tab or detaching tmux is insufficient. Wake the <strong>same</strong> Studio on CPU. Restore paths with C02's fresh-terminal block. Do not repeat the clone or create a new LAB.</li>
+</ul>
+<h3 id="c13-verify-recovery-and-evaluation">C13 · Verify recovery and evaluation</h3>
+<ul>
+<li>Resume only if all hashes match and the original interpreter, code and mount are intact.</li>
+</ul>
+<pre><code class="language-bash">source &quot;$LAB/cpu/bin/activate&quot;
+cd &quot;$MT&quot;
+RUN=$(cat &quot;$OUT/full.path&quot;)
+(cd &quot;$RUN/adapted/checkpoints/checkpoint-6&quot; &amp;&amp; sha256sum -c &quot;$OUT/state.sha256&quot;)
+</code></pre>
+<p>Expect four OK lines. If missing, inspect the Studio identity, mount and backups. Never create empty replacement files. If an environment disappeared, reconstruct it with the original versions first.</p>
+<pre><code class="language-bash">python scripts/training_toy.py full --resume &quot;$RUN&quot; | tee &quot;$OUT/resume.log&quot;
+python scripts/training_toy.py lora --root &quot;$OUT/cpu-runs&quot; | tee &quot;$OUT/lora.log&quot;
+cat &gt; &quot;$OUT/verify.py&quot; &lt;&lt;'PY'
+import json, sys
+from pathlib import Path
+for arg in sys.argv[1:]:
+    r = Path(arg)
+    read = lambda path: json.loads(path.read_text())
+    m = read(r/&quot;adapted/run_manifest.json&quot;)
+    s = read(r/&quot;adapted/checkpoints/checkpoint-72/trainer_state.json&quot;)
+    assert s[&quot;global_step&quot;] == 72
+    assert m[&quot;data&quot;][&quot;counts&quot;] == {&quot;train&quot;:12,&quot;dev&quot;:2}
+    assert str(m[&quot;config&quot;][&quot;resume_from_checkpoint&quot;]).endswith(&quot;checkpoint-6&quot;)
+    assert (m[&quot;trainable_parameters&quot;] &lt; m[&quot;total_parameters&quot;]) == r.name.startswith(&quot;toy-lora-&quot;)
+    for e in r.glob(&quot;evaluation-*&quot;):
+        scores = read(e/&quot;metrics.json&quot;)
+        assert scores[&quot;n&quot;] == scores[&quot;paired_bootstrap&quot;][&quot;units&quot;] == 2
+        assert scores[&quot;paired_bootstrap&quot;][&quot;unit&quot;] == &quot;document&quot;
+        print(r.name, m[&quot;device&quot;], s[&quot;global_step&quot;], e)
+    assert list(r.glob(&quot;evaluation-*/metrics.json&quot;))
+PY
+python &quot;$OUT/verify.py&quot; &quot;$OUT&quot;/cpu-runs/toy-*
+</code></pre>
+<p>Expect two CPU lines and step 72. Look for resuming step 6 in each log. A new run from zero fails recovery. If training stopped early, preserve logs and inspect free space, optimizer state and versions. Never disable safe checkpoint loading. Use a fresh destination after a failed run.</p>
+<h3 id="c14-inspect-the-dashboard-and-publication-files">C14 · Inspect the dashboard and publication files</h3>
+<ul>
+<li>Use the full-training evaluation directory printed above. Open the resulting HTML locally in a trusted browser.</li>
+</ul>
+<pre><code class="language-bash">cd &quot;$MT&quot;
+read -r -p &quot;Paste the full evaluation directory: &quot; EVAL
+python scripts/ui/launch.py dashboard &quot;$EVAL/candidate.jsonl&quot; &quot;$OUT/dashboard&quot; --baseline &quot;$EVAL/baseline.jsonl&quot; --samples 20 --seed 42
+python scripts/ui/launch.py publication &quot;$OUT/dashboard/analysis.json&quot; &quot;$OUT/notes&quot; --toy
+ls &quot;$OUT/dashboard&quot; &quot;$OUT/notes&quot;
+</code></pre>
+<p>Check both rows, filter and clear, inspect edits, record a rating and export reviewer JSON. Compare BLEU, chrF++ and TER with the tables in summary.md and summary.tex. Check scores.png and signals.png render, captions are legible and the example is labeled toy. If available, compile with a local TeX installation twice from the notes directory. Do not upload private reports to an online compiler. If plots are missing verify publication extras and a writable MPLCONFIGDIR. Never reuse a dashboard from another run.</p>
+<h2 id="4-lightning-gpu-checks">4. Lightning GPU checks</h2>
+<h3 id="g01-approve-cost-and-change-machine">G01 · Approve cost and change machine</h3>
+<ul>
+<li>Resolve CPU blockers for the component first. Note starting credits and time. Compare actual hourly rates. A T4 16 GB can be a low-cost inference pilot. Try one L4 24 GB first for LoRA when competitive. Compare credits per finished job using billed hours × rate. Neither capacity nor live pricing is guaranteed.</li>
+<li>Save work, verify backups, stop CPU kernels, select a single NVIDIA GPU in the same Studio and wait for Ready. Set an independent stop timer. Restore LAB using C02. Run these checks before installing anything.</li>
+</ul>
+<pre><code class="language-bash">nvidia-smi
+nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
+cat &quot;$OUT/started.txt&quot;
+df -h &quot;$LAB&quot;
+</code></pre>
+<p>If no GPU is listed, check allocation, quota and machine state. Do not pay for an idle session while diagnosing an unavailable accelerator. If storage changed, stop and recover the original mount.</p>
+<h3 id="g02-install-and-verify-cuda">G02 · Install and verify CUDA</h3>
+<ul>
+<li>Use a fresh GPU environment once. The example assumes a compatible Linux driver and GPU for PyTorch 2.6 CUDA 12.4. Confirm with <a href="https://pytorch.org/get-started/previous-versions/">PyTorch's wheel matrix</a>. The CUDA number in nvidia-smi describes driver capability. If incompatible, choose a supported image or wheel and record the deviation.</li>
+</ul>
+<pre><code class="language-bash">cd &quot;$LAB&quot;
+python3.12 -m venv gpu
+source &quot;$LAB/gpu/bin/activate&quot;
+python -m pip install -U pip
+python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cu124
+python -m pip install -e &quot;$MT[train,publication]&quot; -e &quot;$EMB&quot; sortedcontainers ipykernel numpy==1.26.4 pyarrow==18.1.0
+python -m pip check
+python -m pip freeze &gt; &quot;$OUT/gpu-packages.txt&quot;
+python -m ipykernel install --user --name &quot;gpu-$(basename &quot;$LAB&quot;)&quot; --display-name &quot;GPU $(basename &quot;$LAB&quot;)&quot;
+python - &lt;&lt;'PY'
+import torch, sys
+print(sys.executable, torch.__version__, torch.version.cuda)
+assert torch.cuda.is_available() and torch.cuda.device_count()==1
+print(torch.cuda.get_device_name(0),torch.ones(4,device=&quot;cuda&quot;).sum().item())
+PY
+</code></pre>
+<p>Expect GPU interpreter, CUDA build, selected GPU and 4.0. On False check <code>python -m pip show torch</code>, driver and selected environment. Restart any kernel that previously hid CUDA. Never accept CPU fallback for a GPU check.</p>
+<h3 id="g03-run-both-alignment-backends-on-cuda">G03 · Run both alignment backends on CUDA</h3>
+<ul>
+<li>In another terminal observe memory and utilization with <code>nvidia-smi -l 2</code> and stop monitoring with Ctrl+C. In the original terminal run the identical C10 probe.</li>
+</ul>
+<pre><code class="language-bash">PYTHONPATH=&quot;$PY/src:$EMB/src&quot; python &quot;$OUT/probe.py&quot; cuda | tee &quot;$OUT/alignment-gpu.log&quot;
+</code></pre>
+<p>Expect EmbedAlign cuda 1.0 and bounded PyAlign cuda links. Small rounding differences are acceptable. This verifies device placement, gradient computation and a model forward pass. If proposing pretrained alignment or large-scale embedding training for merge, separately run the intended model on an approved held-out fixture and record model revision, accuracy, peak memory and throughput. Do not extend this probe's pass to those features.</p>
+<h3 id="g04-pause-gpu-lora-and-resume-after-a-real-machine-stop">G04 · Pause GPU LoRA and resume after a real machine stop</h3>
+<ul>
+<li>Use a fresh run. Save the original GPU name and exact checkpoint before sleeping.</li>
+</ul>
+<pre><code class="language-bash">cd &quot;$MT&quot;
+mkdir &quot;$OUT/gpu-runs&quot;
+python scripts/training_toy.py lora --gpu --root &quot;$OUT/gpu-runs&quot; --pause
+read -r -p &quot;Paste the GPU toy-lora folder: &quot; GPU_RUN
+printf '%s\n' &quot;$GPU_RUN&quot; &gt; &quot;$OUT/gpu.path&quot;
+(cd &quot;$GPU_RUN/adapted/checkpoints/checkpoint-6&quot; &amp;&amp; sha256sum optimizer.pt scheduler.pt rng_state.pth trainer_state.json &gt; &quot;$OUT/gpu-state.sha256&quot;)
+cat &quot;$OUT/gpu-state.sha256&quot;
+sync
+</code></pre>
+<ul>
+<li>Confirm four hashes. Back up the whole folder privately. Stop the GPU using Studio controls, verify compute has stopped, then wake the same Studio on the same GPU type. Restore LAB via C02 and check versions before resuming.</li>
+</ul>
+<pre><code class="language-bash">source &quot;$LAB/gpu/bin/activate&quot;
+nvidia-smi
+GPU_RUN=$(cat &quot;$OUT/gpu.path&quot;)
+(cd &quot;$GPU_RUN/adapted/checkpoints/checkpoint-6&quot; &amp;&amp; sha256sum -c &quot;$OUT/gpu-state.sha256&quot;)
+</code></pre>
+<ul>
+<li>After four OK lines, run the following. Record elapsed time, cost and device from each manifest.</li>
+</ul>
+<pre><code class="language-bash">cd &quot;$MT&quot;
+python scripts/training_toy.py lora --gpu --resume &quot;$GPU_RUN&quot;
+python scripts/training_toy.py full --gpu --root &quot;$OUT/gpu-runs&quot;
+python &quot;$OUT/verify.py&quot; &quot;$OUT&quot;/gpu-runs/toy-*
+</code></pre>
+<p>Expect the NVIDIA model name on both lines, step 72, two test documents and no NaN loss. Never resume a CPU lesson as a GPU lesson. If memory fails, close other kernels, inspect nvidia-smi and start a new pilot for any changed configuration. Keep the first failure. For notebook parity run Toy03 and Toy04 on separate fresh GPU kernels, setting USE_GPU to True before imports. Check that the same device and counts appear.</p>
+<h3 id="g05-optional-restricted-phase-56-r1-inference">G05 · Optional restricted Phase 5.6 R1 inference</h3>
+<ul>
+<li>Required only for a claim that the real experiment works. Without corpus authorization, model access, budget or license clearance mark this BLOCKED and proceed to G06. Never use R1 for training or tuning. Use the <a href="https://github.com/bhaashik/BhaashikMTFinetuning/blob/refactor/parallel-data/docs/phase56-colab-kaggle.md">host protocol</a> and <a href="https://github.com/bhaashik/BhaashikMTFinetuning/blob/refactor/parallel-data/docs/phase56-r1.md">R1 safeguards</a>.</li>
+</ul>
+<pre><code class="language-bash">mkdir &quot;$OUT/r1&quot;
+cp &quot;$MT/notebooks/Phase56-R1.ipynb&quot; &quot;$OUT/r1/&quot;
+</code></pre>
+<ol>
+<li>Upload only the verified bmm-dev-r1.zip to this private directory. Keep raw sources and review queues off the host. Compare its SHA-256 with the authorized manifest. Use a separate, disposable GPU notebook kernel for the notebook installer. Avoid Run All.</li>
+<li>Run step 1, restart, then set HOST to lightning and WORK_DIR to the absolute r1 directory. In step 2 check CUDA, host, batch and trial ID. Reuse both pinned revisions for repeat trials. Leave both empty only for an initial reference.</li>
+<li>Steps 3–4 should report Runner ready and route counts 228, 285 and 54, totaling 567. A mismatch blocks the run. Never modify the manifest, reduce the cohort or bypass guards.</li>
+<li>Step 5 uses the hidden read-token prompt. Save both model revisions privately. Step 6 runs NLLB. Use step 8 for a partial backup if necessary. Review the exact external code before approving step 7. If approval is unavailable stop at the single-system result. Never label it paired.</li>
+<li>Check both systems completed all three routes. Save step 8 trial ZIP and digest. Stay in the same verified session for steps 9–10. Expect Offline review ready, paired mode, per-route reports and a second ZIP containing analysis.json, revisions.json, paired.json and index.html. Verify candidate direction and separate proxy results.</li>
+<li>Step 11 is optional for independent human reviews. Do not invent agreement or keep a paid machine running for reviewers. Step 12 generates the publication ZIP with both summaries and both figures. Use the <a href="https://github.com/bhaashik/BhaashikMTFinetuning/blob/refactor/parallel-data/docs/publication.md">offline workflow</a> for delayed work.</li>
+<li>On the receiving computer verify every downloaded archive separately. Paste its actual local path. Compare each checksum with the recorded digest.</li>
+</ol>
+<pre><code class="language-bash">read -r -p &quot;Received ZIP path: &quot; ZIP
+sha256sum &quot;$ZIP&quot;
+python -m zipfile -t &quot;$ZIP&quot;
+</code></pre>
+<p>A damaged ZIP, wrong revision, unexpected overlap or missing route blocks the corresponding comparison. Preserve the original trial and recover from verified copies. Treat all generated archives, dashboards and reviewer files as private corpus data.</p>
+<h3 id="g06-end-paid-compute">G06 · End paid compute</h3>
+<ul>
+<li>Confirm private backups are readable. Stop monitors, notebook kernels, background jobs and terminals. Use the Studio machine menu to stop or sleep the GPU. Verify the dashboard shows no running GPU, check for independent jobs and review teamspace usage after billing updates. Record duration, credits and any ongoing storage charges. If uncertain, check with the team owner before launching another machine. Switch to CPU for review and stop that too when finished.</li>
+</ul>
+<h2 id="5-decide-what-can-merge">5. Decide what can merge</h2>
+<h3 id="d01-inspect-every-proposed-diff-on-cpu">D01 · Inspect every proposed diff on CPU</h3>
+<ul>
+<li>Restore LAB. Run on a CPU Studio or private local clone. Fetch updates without switching branches. Compare with the C03 record. Do not paste private paths or content into an issue.</li>
+</ul>
+<pre><code class="language-bash">for r in &quot;$PY&quot; &quot;$EMB&quot; &quot;$MT&quot;; do
+  echo &quot;$r&quot;
+  git -C &quot;$r&quot; fetch origin
+  git -C &quot;$r&quot; status --short --branch
+  git -C &quot;$r&quot; rev-parse HEAD origin/main '@{upstream}'
+  git -C &quot;$r&quot; diff --stat origin/main...HEAD
+  git -C &quot;$r&quot; diff --name-status origin/main...HEAD
+  git -C &quot;$r&quot; diff --check origin/main...HEAD
+done
+</code></pre>
+<p>Candidate HEAD must match the tested SHA and upstream. Inspect any new main changes before integration. Review every changed file and all commits for private text, credentials, archives, model files, notebook output, personal paths and real examples. Resolve whitespace findings separately. Do not use a clean working tree as proof of safe history. If either tip changed, retest the actual proposed integration in an isolated branch. Keep branch-specific install instructions accurate in each PR and recheck them against the intended post-merge branch.</p>
+<h3 id="d02-record-a-decision-per-component">D02 · Record a decision per component</h3>
+<ul>
+<li>Use PASS, FAIL, BLOCKED or N/A per check. Record the exact candidate, main SHA, tester, UTC time, hardware, expected versus observed result, sanitized evidence reference, owner and retest date. Missing evidence stays pending.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Proposed change</th>
+<th>Required evidence</th>
+<th>Hold when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PyAlign editor and release</td>
+<td>C05–C09, saved history, exact approved rows</td>
+<td>Wrong approval, altered IDs or dropped gaps</td>
+</tr>
+<tr>
+<td>EmbedAlign proposals and trace</td>
+<td>C06–C09, inspect segment IDs, document trace tests</td>
+<td>Broken trace or unexpected duplicate handling</td>
+</tr>
+<tr>
+<td>Shared interchange</td>
+<td>C06–C09 across all three exact revisions</td>
+<td>Any checksum bypass, skipped exchange or mismatched counts</td>
+</tr>
+<tr>
+<td>Neural alignment and embedding code</td>
+<td>C10 and G03 plus workload-specific validation for larger claims</td>
+<td>Silent CPU fallback, invalid scores or incomplete target workload</td>
+</tr>
+<tr>
+<td>MT lessons, reporting and recovery</td>
+<td>C09–C14, G02–G04 for GPU support</td>
+<td>Restart from zero, missing rows, incorrect tables or figures</td>
+</tr>
+<tr>
+<td>Hosted R1 workflow</td>
+<td>G05–G06 and authorized independent review</td>
+<td>Incomplete paired trial, unverified inputs or missing safeguards</td>
+</tr>
+<tr>
+<td>Documentation and installation</td>
+<td>C01–C05, follow each affected command from a fresh clone</td>
+<td>Wrong branch, stale dependency or missing artifact</td>
+</tr>
+</tbody>
+</table>
+<p>A security or privacy failure blocks affected changes regardless of pass counts. Separate independently passing documentation or CPU-only work from pending GPU experiments. Coordinate changes to shared file formats across repositories. Require D01 and review of the actual integration diff for every recommendation. This checklist does not merge, publish or authorize a release.</p>
+<table>
+<thead>
+<tr>
+<th>Repository</th>
+<th>Tested SHA / main SHA</th>
+<th>Recommend, split, hold</th>
+<th>Scope, evidence, blocker and owner</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PyAlign</td>
+<td></td>
+<td>Pending</td>
+<td></td>
+</tr>
+<tr>
+<td>EmbedAlign</td>
+<td></td>
+<td>Pending</td>
+<td></td>
+</tr>
+<tr>
+<td>MT</td>
+<td></td>
+<td>Pending</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<div id="choices"></div><script>
+const el=id=>document.getElementById(id), headings=[...document.querySelectorAll('h3')],fields=[el('session')];
+const options=['Pending','PASS','FAIL','BLOCKED','N/A'];
+function row(h,key,choices,placeholder){
+ const div=document.createElement('div');div.className='control';h.after(div);
+ const s=document.createElement('select');s.id=key;s.setAttribute('aria-label',key+' result');
+ for(const o of choices)s.add(new Option(o,o));
+ const a=document.createElement('textarea');a.rows=2;a.placeholder=placeholder;a.id=key+'-note';a.setAttribute('aria-label',key+' notes');div.append(s,a);fields.push(s,a)
+}
+for(const h of headings)row(h,h.textContent.split(' ')[0],options,'Observed vs expected · evidence ID · blocker / skip reason · owner');
+for(const name of ['PyAlign','EmbedAlign','MT']){
+ const h=document.createElement('h4');h.textContent=name;el('choices').append(h);row(h,name,['Pending','Recommend','Split','Hold'],'Scope · evidence · dependencies · owner · retest date')
+}
+function update(){
+ const checks=fields.filter(f=>f.tagName==='SELECT'&&options.includes(f.value)&&!['PyAlign','EmbedAlign','MT'].includes(f.id));
+ const n=v=>checks.filter(f=>f.value===v).length;
+ el('count').textContent=n('PASS')+' / '+checks.length+' passed · '+n('Pending')+' pending · '+(n('BLOCKED')+n('FAIL'))+' blocked or failed';
+ for(const f of fields)if(f.tagName==='SELECT')f.className=['PASS','Recommend'].includes(f.value)?'pass':['BLOCKED','FAIL','Hold'].includes(f.value)?'hold':'';
+}
+document.addEventListener('input',update);update();
+el('save').onclick=()=>{
+ const rec=Object.fromEntries(fields.map(f=>[f.id,f.value]));rec.version='bhaashik-manual-1';rec.saved=new Date().toISOString();
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(rec,null,2)],{type:'application/json'}));a.download='Bhaashik-review-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+};
+el('load').onchange=async e=>{
+ try{const data=JSON.parse(await e.target.files[0].text());
+ if(data.version!=='bhaashik-manual-1'||fields.some(f=>typeof data[f.id]!=='string'||(f.tagName==='SELECT'&&![...f.options].some(o=>o.value===data[f.id]))))throw Error();
+ if(confirm('Replace this worksheet with the saved record?')){for(const f of fields)f.value=data[f.id];update()}
+ }catch{alert('Invalid worksheet. Keep the current entries and choose a valid exported JSON.')}e.target.value=''
+};
+</script></main></html>

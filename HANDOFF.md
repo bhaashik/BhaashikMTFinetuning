@@ -1,5 +1,11 @@
 # BMM translation research at Phase 5.6
 
+## Manual testing before merge
+
+Use the [22-step checklist](docs/manual-testing.md) or download the [offline worksheet](docs/manual-testing-interactive.html). Start a new record for each set of three commit IDs. Check the approval import in C08, CPU lessons and reports in C11–C14, and GPU restart in G04. Track authorized R1 inference separately in G05.
+
+Record failures and skipped work explicitly. Complete D01–D02 for each repository before recommending a merge. Hosted checks remain pending until a tester records evidence. Keep exported JSON, logs, credentials and private artifacts outside all checkouts. The blank checklist is shared across all three repositories. Keep the Markdown and HTML copies synchronized.
+
 Use `refactor/parallel-data` for this checkout. Verify with `git branch --show-current` before running setup or refreshing an existing clone. Keep private inputs, outputs and checkpoints outside Git.
 
 Before considering a merge to main, record the tested commit, host, device, commands, results and any failures. Review the diff and select only changes that passed manual testing.

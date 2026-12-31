@@ -1,5 +1,7 @@
 # Troubleshooting the translation workflow
 
+Use the [manual testing checklist](manual-testing.md) to reproduce an issue with the public pilot or invented examples. Record the step ID, branch, commit, device and sanitized error. Keep detailed logs private.
+
 Start with the earliest failing step. Preserve the original archive, hashes
 and trial settings. If requesting help, give the step, host, package versions
 and sanitized error message. Remove tokens, sentences, reviewer names,
