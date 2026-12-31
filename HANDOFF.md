@@ -1,5 +1,15 @@
 # BMM translation research at Phase 5.6
 
+## Lightning automation
+
+Use [scripts/lightning](scripts/lightning/README.md) from any one of the three refactor branches. Run setup, CPU start, an actual Studio stop and wake, then CPU resume. Repeat on GPU with the same lab and run ID. Use `--confirm-wake` only after verifying a real stop and wake. The optional CPU regression flag includes the sibling exchange and Node tests.
+
+Import `private/automation/<run>/results.json` into the [Lightning worksheet](docs/lightning-checklist-interactive.html). Keep lab files, logs, checkpoints and browser exports outside Git. The runner checks synthetic examples. Paid resource controls, private R1 authorization, hosted validation and final integration decisions remain manual.
+
+The local CPU rehearsal passed all four toy notebooks and both training modes reached step 72. The dashboard, synthetic rating export, two-pass LaTeX build and worksheet JSON round trip passed. The GPU preflight recorded BLOCKED without CUDA and retained CPU evidence. A process restart does not test Studio storage or billing. Run `python3.12 scripts/lightning/selftest.py` for the eight offline toolkit checks.
+
+C03 permits this toolkit and the listed documentation updates. Keep executable copies synchronized. Check the exact proposed diff with D01 before merging.
+
 ## D01 rerun and Lightning testing
 
 [Lightning AI checklist](docs/lightning-checklist.md) · [Interactive Lightning worksheet](docs/lightning-checklist-interactive.html)

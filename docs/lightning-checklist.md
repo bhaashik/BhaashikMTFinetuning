@@ -100,7 +100,7 @@ for r in "$PY" "$EMB" "$MT"; do
 done | tee "$OUT/revisions.txt"
 ```
 
-- [ ] Check each branch and record the actual full hashes in revisions.txt. The table lists the D01 baselines before publication of this checklist. The following check accepts those commits and later changes confined to the four documentation files below. Inspect any listed documentation changes before following new commands.
+- [ ] Check each branch and record the actual full hashes in revisions.txt. The table lists the D01 baselines before publication of this checklist. The following check accepts those commits and later changes confined to the listed documentation and Lightning test files. Review all listed changes before executing them.
 
 ```bash
 check_lightning_checkout() (
@@ -112,7 +112,7 @@ check_lightning_checkout() (
   test "$(git rev-parse origin/main)" = "$4"
   git merge-base --is-ancestor "$3" HEAD
   git diff --name-status "$3" HEAD
-  git diff --quiet "$3" HEAD -- . ':(exclude)README.md' ':(exclude)HANDOFF.md' ':(exclude)docs/lightning-checklist.md' ':(exclude)docs/lightning-checklist-interactive.html'
+  git diff --quiet "$3" HEAD -- . ':(exclude)README.md' ':(exclude)HANDOFF.md' ':(exclude)docs/lightning-checklist.md' ':(exclude)docs/lightning-checklist-interactive.html' ':(exclude)scripts/lightning/cpu.py' ':(exclude)scripts/lightning/gpu.py' ':(exclude)scripts/lightning/runner.py' ':(exclude)scripts/lightning/setup.sh' ':(exclude)scripts/lightning/dashboard_check.py' ':(exclude)scripts/lightning/notebooks.py' ':(exclude)scripts/lightning/probe.py' ':(exclude)scripts/lightning/verify_zip.py' ':(exclude)scripts/lightning/README.md' ':(exclude)scripts/lightning/selftest.py'
   git diff --check origin/main...HEAD
   echo "$2 verified"
 )

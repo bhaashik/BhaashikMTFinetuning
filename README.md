@@ -1,5 +1,7 @@
 # Bhaashik · Hindi-belt neural machine translation
 
+[Automate the Lightning checks](scripts/lightning/README.md) from this branch. One toolkit runs all three projects. Start with CPU and import the private results JSON into the 16-check worksheet.
+
 [Lightning AI checklist](docs/lightning-checklist.md) · [Interactive Lightning worksheet](docs/lightning-checklist-interactive.html)
 
 D01 passed on all three reviewed branches. Review CPU lessons, imports and reporting. Require C12–C13 for Studio recovery, G02–G04 for GPU training and authorized G05 evidence for R1.
